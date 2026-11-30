@@ -67,49 +67,70 @@
 
 [data-theme="dark"], body.dark-mode, :root.dark {
   /* Bottom Nav Variables */
-  --bottom-nav-start: var(--bg-card);
-  --bottom-nav-end: var(--bg-page);
-  --bottom-nav-text: #A7A3BD;
+  --bottom-nav-start: #111111;
+  --bottom-nav-end: #000000;
+  --bottom-nav-text: #888888;
 
-  /* Backgrounds (PrepMark Original Dark Theme) */
-  --bg-page:        #0f0d1a;
-  --bg-card:        #16112a;
-  --bg-panel:       #16112a;
-  --bg-input:       #1b1532;
-  --bg-header:      #0f0d1a;
-  --bg-sidebar:     #0f0d1a;
-  --hero-bg:        linear-gradient(135deg, #16112a 0%, #0f0d1a 100%);
-  --icon-bg:        #231d3d;
+  /* Theme Core Variables (Original Dark -> Vercel Monochrome Black & White) */
+  --background:         #000000;
+  --foreground:         #ffffff;
+  --card:               #111111;
+  --card-foreground:    #ffffff;
+  --popover:            #111111;
+  --popover-foreground: #ffffff;
+  --primary:            #ffffff;
+  --primary-foreground: #000000;
+  --secondary:          #222222;
+  --secondary-foreground: #ffffff;
+  --muted:              #222222;
+  --muted-foreground:   #888888;
+  --accent:             #222222;
+  --accent-foreground:  #ffffff;
+  --destructive:        #ff4444;
+  --destructive-foreground: #ffffff;
+  --border:             #333333;
+  --input:              #1c1c1c;
+  --ring:               #ffffff;
+
+  /* Backgrounds */
+  --bg-page:        #000000;
+  --bg-card:        #111111;
+  --bg-panel:       #111111;
+  --bg-input:       #1c1c1c;
+  --bg-header:      #111111;
+  --bg-sidebar:     #000000;
+  --hero-bg:        #111111;
+  --icon-bg:        #222222;
   --icon-color:     #ffffff;
 
   /* Text */
-  --text-primary:   #F5F3FF;
-  --text-secondary: #A7A3BD;
-  --text-muted:     #6b6880;
+  --text-primary:   #ffffff;
+  --text-secondary: #888888;
+  --text-muted:     #888888;
 
   /* Brand Primary & Sidebar Links */
-  --primary:            #6E3FF3;
-  --primary-foreground: #ffffff;
-  --sidebar-active-bg:  #6E3FF3;
-  --sidebar-active-text: #ffffff;
-  --sidebar-hover-bg:   rgba(255, 255, 255, 0.08);
+  --violet:             #ffffff;
+  --violet-dark:        #eaeaea;
+  --sidebar-active-bg:  #ffffff;
+  --sidebar-active-text: #000000;
+  --sidebar-hover-bg:   #222222;
 
   /* Borders */
-  --border-color:   rgba(255, 255, 255, 0.1);
-  --border-input:   rgba(255, 255, 255, 0.15);
+  --border-color:   #333333;
+  --border-input:   #333333;
 
   /* Cards */
   --card-shadow:    0 1px 3px rgba(0, 0, 0, 0.5);
   --card-hover-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.6);
 
   /* Option cards */
-  --option-bg:      #1a1532;
-  --option-hover:   #231d3d;
+  --option-bg:      #111111;
+  --option-hover:   #222222;
 
   /* Scrollbar */
-  --scrollbar-bg:   #0f0d1a;
-  --scrollbar-thumb: #231d3d;
-  --scrollbar-thumb-hover: #352b57;
+  --scrollbar-bg:   #000000;
+  --scrollbar-thumb: #222222;
+  --scrollbar-thumb-hover: #333333;
 }
 
 /* ============================================

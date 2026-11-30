@@ -812,44 +812,42 @@ body.dark-mode .role-super { border-color: #10B981; color: #10B981; background: 
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #10B981; }
 
 .action-dots-btn {
-  background: rgba(0, 0, 0, 0.04);
-  border: 1.5px solid #d1d5db;
-  color: var(--text-primary, #111827) !important; /* Crisp black in light mode */
-  border-color: var(--border-color, #d1d5db) !important;
-  font-size: 18px;
-  font-weight: 700;
+  background: var(--bg-input, rgba(0, 0, 0, 0.03));
+  border: 1px solid var(--border-color, #e5e7eb);
+  color: var(--text-secondary, #6b7280) !important;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .action-dots-btn:hover {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(110, 63, 243, 0.3);
+  transform: scale(1.06);
 }
 
 body.dark-mode .action-dots-btn,
 .dark-mode .action-dots-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff !important; /* Crisp white in dark mode */
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary, #a1a1aa) !important;
 }
 
 body.dark-mode .action-dots-btn:hover,
 .dark-mode .action-dots-btn:hover {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
   color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(110, 63, 243, 0.35);
 }
 
 .table-pagination-footer { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-top: 1px solid var(--border-color); background: var(--bg-input); }

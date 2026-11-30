@@ -16,13 +16,18 @@ const callSchema = new mongoose.Schema(
     },
     callType: {
       type: String,
-      enum: ["TASK_REMINDER", "INTERACTIVE_AI"],
+      enum: ["TASK_REMINDER", "INTERACTIVE_AI", "EXAM_REMINDER", "QUIZ_REMINDER", "CUSTOM"],
       default: "TASK_REMINDER"
     },
     status: {
       type: String,
       enum: ["INITIATED", "RINGING", "ONGOING", "COMPLETED", "MISSED", "REJECTED", "FAILED"],
       default: "INITIATED",
+      index: true
+    },
+    batchId: {
+      type: String,
+      default: null,
       index: true
     },
     startTime: {

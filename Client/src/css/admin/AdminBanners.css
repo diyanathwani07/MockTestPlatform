@@ -1,4 +1,4 @@
-﻿/* Admin Banners CSS */
+/* Admin Banners CSS */
 .al-header {
   display: flex;
   justify-content: space-between;
@@ -24,19 +24,24 @@
   transition: all 0.2s;
 }
 .al-btn-primary {
-  background-color: var(--violet);
-  color: #fff;
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground, #ffffff) !important;
+}
+.al-btn-primary svg {
+  color: var(--primary-foreground, #ffffff) !important;
+  stroke: var(--primary-foreground, #ffffff) !important;
 }
 .al-btn-primary:hover {
-  background-color: var(--violet-hover, #5b2ee0);
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 .al-btn-secondary {
-  background-color: var(--bg-input, #f3f4f6);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  background-color: var(--bg-input, #f3f4f6) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
 }
 .al-btn-secondary:hover {
-  background-color: var(--border-color);
+  background-color: var(--border-color) !important;
 }
 .al-content-card {
   background: var(--bg-card, #fff);
@@ -252,12 +257,12 @@ body.dark-mode .al-icon-btn.al-delete-btn:hover,
     min-width: 600px; /* force scroll on mobile */
   }
 }
-body.dark-mode .al-content-card,
-body.dark-mode .al-modal {
+:is(.dark, .dark-mode, [data-theme='dark'], body.dark-mode) .al-content-card,
+:is(.dark, .dark-mode, [data-theme='dark'], body.dark-mode) .al-modal {
   background-color: var(--bg-card);
   border-color: var(--border-color);
 }
-body.dark-mode .al-input {
+:is(.dark, .dark-mode, [data-theme='dark'], body.dark-mode) .al-input {
   background-color: var(--bg-input);
   border-color: var(--border-color);
   color: var(--text-primary);

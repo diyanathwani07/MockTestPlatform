@@ -27,6 +27,11 @@ function Register() {
   const [step, setStep] = useState(1);
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [authMethod, setAuthMethod] = useState("email"); // "email" | "phone"
+  const [cooldown, setCooldown] = useState(0);
+  const [devOtp, setDevOtp] = useState("");
+  const [isMockDelivery, setIsMockDelivery] = useState(false);
+  const [registrationToken, setRegistrationToken] = useState("");
 
   const [formData, setFormData] = useState({
     identifier: "",
@@ -37,22 +42,68 @@ function Register() {
     age: "",
   });
 
+  // 60-second cooldown timer
+  React.useEffect(() => {
+    let timer = null;
+    if (cooldown > 0) {
+      timer = setInterval(() => {
+        setCooldown((prev) => Math.max(0, prev - 1));
+      }, 1000);
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [cooldown]);
+
   const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "identifier" && authMethod === "phone") {
+      // Allow only numbers and limit to 10 digits
+      const cleaned = value.replace(/\D/g, "").slice(0, 10);
+      setFormData((prev) => ({ ...prev, [name]: cleaned }));
+      return;
+    }
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value,
     });
   };
 
-  
   const handleSendOtp = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
+
+    const rawId = formData.identifier.trim();
+    if (!rawId) {
+      alert(authMethod === "phone" ? "Please enter your 10-digit mobile number." : "Please enter your email address.");
+      return;
+    }
+
+    if (authMethod === "phone" && rawId.length !== 10) {
+      alert("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+
+    if (authMethod === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
     setIsLoading(true);
+    setDevOtp("");
+    setIsMockDelivery(false);
+
     try {
-      await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/send-register-otp`, {
-        email: formData.identifier
-      });
-      alert("OTP sent successfully!");
+      const payload = authMethod === "phone" ? { phone: rawId } : { email: rawId };
+      const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/send-register-otp`, payload);
+
+      if (res.data.isMock) {
+        setIsMockDelivery(true);
+      }
+      if (res.data.devOtp) {
+        setDevOtp(res.data.devOtp);
+      }
+
+      setCooldown(60);
       setStep(2);
     } catch (error) {
       alert(error.response?.data?.message || "Failed to send OTP.");
@@ -69,10 +120,15 @@ function Register() {
     }
     setIsLoading(true);
     try {
-      await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/verify-otp`, {
-        email: formData.identifier,
-        otp: otp
-      });
+      const rawId = formData.identifier.trim();
+      const payload = authMethod === "phone" 
+        ? { phone: rawId, otp, purpose: "registration" }
+        : { email: rawId, otp, purpose: "registration" };
+
+      const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/verify-otp`, payload);
+      if (res.data?.registrationToken) {
+        setRegistrationToken(res.data.registrationToken);
+      }
       alert("OTP Verified Successfully!");
       setStep(3);
     } catch (error) {
@@ -83,49 +139,48 @@ function Register() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (formData.password !== formData.confirmPassword) {
-    alert("Passwords do not match!");
-    return;
-  }
+    if (formData.password !== formData.confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
 
-  try {
-    setIsLoading(true);
-    const isEmail = formData.identifier.includes("@");
-    const email = isEmail ? formData.identifier : `${formData.identifier}@temp.prepmark.com`;
-    const phone = isEmail ? "" : formData.identifier;
-    const fullName = isEmail ? formData.identifier.split("@")[0] : "Student";
-    
-    const res = await axios.post(
-  `${import.meta.env.VITE_API_URL}/api/auth/register`,
-  {
-    fullName: fullName,
-    email: email,
-    phone: phone,
-    password: formData.password,
-    state: formData.state,
-    gender: formData.gender,
-    dateOfBirth: formData.age,
-    role: "user",
-  }
-);
+    try {
+      setIsLoading(true);
+      const isEmail = authMethod === "email";
+      const rawId = formData.identifier.trim();
+      const email = isEmail ? rawId : `${rawId}@temp.prepmark.com`;
+      const phone = isEmail ? "" : rawId;
+      const fullName = isEmail ? rawId.split("@")[0] : `Student ${rawId.slice(-4)}`;
 
-    alert(res.data.message);
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/auth/register`,
+        {
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          password: formData.password,
+          state: formData.state,
+          gender: formData.gender,
+          dateOfBirth: formData.age,
+          role: "user",
+          registrationToken: registrationToken,
+        }
+      );
 
-    navigate("/");
-    setIsLoading(false);
-  } catch (error) {
-  console.log(error.response);
-  console.log(error.response?.data);
-
-  alert(
-    error.response?.data?.message ||
-    error.message ||
-    "Registration Failed"
-  );
-  setIsLoading(false);
-}
+      alert(res.data.message || "Registration Successful!");
+      navigate("/");
+      setIsLoading(false);
+    } catch (error) {
+      console.log(error.response);
+      alert(
+        error.response?.data?.message ||
+        error.message ||
+        "Registration Failed"
+      );
+      setIsLoading(false);
+    }
   };
 
     const AuthContainer = !isMobile ? BorderGlow : 'div';
@@ -223,21 +278,116 @@ return (
         
         {step === 1 && (
           <form onSubmit={handleSendOtp}>
+            {/* Auth Method Selector (Email vs Phone) */}
+            <div style={{
+              display: "flex",
+              background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+              borderRadius: "12px",
+              padding: "4px",
+              marginBottom: "20px",
+              border: "1px solid var(--border-color)"
+            }}>
+              <button
+                type="button"
+                onClick={() => { setAuthMethod("email"); setFormData(prev => ({ ...prev, identifier: "" })); }}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                  fontWeight: "600",
+                  transition: "all 0.2s",
+                  background: authMethod === "email" ? "var(--violet)" : "transparent",
+                  color: authMethod === "email" ? "var(--primary-foreground)" : "var(--text-secondary)",
+                }}
+              >
+                <Mail size={14} />
+                <span>Email</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMethod("phone"); setFormData(prev => ({ ...prev, identifier: "" })); }}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                  fontWeight: "600",
+                  transition: "all 0.2s",
+                  background: authMethod === "phone" ? "var(--violet)" : "transparent",
+                  color: authMethod === "phone" ? "var(--primary-foreground)" : "var(--text-secondary)",
+                }}
+              >
+                <Phone size={14} />
+                <span>Mobile Number</span>
+              </button>
+            </div>
+
             <div className="input-box" style={{ marginBottom: "24px" }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="label-icon-circle">
-                  <Phone size={12} />
+                  {authMethod === "phone" ? <Phone size={12} /> : <Mail size={12} />}
                 </span>
-                Phone Number / Email
+                {authMethod === "phone" ? "Mobile Number" : "Email Address"}
               </label>
-              <input
-                type="text"
-                name="identifier"
-                placeholder="Enter your email or phone number"
-                value={formData.identifier}
-                onChange={handleChange}
-                required
-              />
+
+              {authMethod === "phone" ? (
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    padding: "12px 14px",
+                    borderRadius: "10px",
+                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+                    border: "1px solid var(--border-color)",
+                    fontSize: "14px",
+                    fontWeight: "700",
+                    color: "var(--text-primary)",
+                    userSelect: "none"
+                  }}>
+                    🇮🇳 +91
+                  </div>
+                  <input
+                    key="phone-input"
+                    id="register-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    name="identifier"
+                    placeholder="98765 43210"
+                    value={formData.identifier}
+                    onChange={handleChange}
+                    maxLength={10}
+                    required
+                    style={{ flex: 1 }}
+                  />
+                </div>
+              ) : (
+                <input
+                  key="email-input"
+                  id="register-email"
+                  type="email"
+                  autoComplete="email"
+                  name="identifier"
+                  placeholder="Enter your email address"
+                  value={formData.identifier}
+                  onChange={handleChange}
+                  required
+                />
+              )}
             </div>
             
             <button type="submit" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', marginTop: '24px', width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: "var(--violet)", color: "var(--primary-foreground)", fontWeight: "600", cursor: "pointer" }} disabled={isLoading}>
@@ -248,28 +398,108 @@ return (
 
         {step === 2 && (
           <form onSubmit={handleVerifyOtp}>
-            <div className="input-box" style={{ marginBottom: "24px" }}>
+            {/* Development Mock Mode Notification Banner */}
+            {isMockDelivery && devOtp && (
+              <div style={{
+                background: isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(0, 0, 0, 0.03)",
+                border: "1px dashed var(--border-color, rgba(255, 255, 255, 0.2))",
+                borderRadius: "14px",
+                padding: "14px 16px",
+                marginBottom: "20px",
+                textAlign: "center"
+              }}>
+                <p style={{ margin: "0 0 6px 0", fontSize: "12.5px", fontWeight: "700", color: "var(--text-primary)" }}>
+                  🛠️ Development / Mock Mode Active
+                </p>
+                <p style={{ margin: "0 0 10px 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+                  Carrier SMS is not billed. Your test OTP code is:
+                </p>
+                <div style={{
+                  display: "inline-block",
+                  padding: "4px 14px",
+                  borderRadius: "8px",
+                  background: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
+                  border: "1px solid var(--border-color, rgba(255, 255, 255, 0.15))",
+                  fontSize: "18px",
+                  fontWeight: "800",
+                  letterSpacing: "4px",
+                  color: "var(--text-primary)",
+                  marginBottom: "10px"
+                }}>
+                  {devOtp}
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setOtp(devOtp)}
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: "12px",
+                      borderRadius: "8px",
+                      background: "var(--primary)",
+                      color: "var(--primary-foreground)",
+                      border: "none",
+                      cursor: "pointer",
+                      fontWeight: "700",
+                      transition: "opacity 0.2s"
+                    }}
+                  >
+                    Click to Auto-fill
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="input-box" style={{ marginBottom: "20px" }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="label-icon-circle">
                   <Lock size={12} />
                 </span>
-                Enter OTP
+                Enter 6-Digit OTP
               </label>
               <input
                 type="text"
                 placeholder="Enter 6-digit OTP"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 maxLength={6}
                 required
-                style={{ letterSpacing: "4px", textAlign: "center", fontSize: "18px" }}
+                style={{ letterSpacing: "6px", textAlign: "center", fontSize: "20px", fontWeight: "700" }}
               />
-              <p style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "8px", textAlign: "center" }}>
-                OTP sent to {formData.identifier}
+              <p style={{ fontSize: "12.5px", color: "var(--text-muted)", marginTop: "10px", textAlign: "center" }}>
+                OTP sent to {authMethod === "phone" ? `+91 ${formData.identifier}` : formData.identifier}{" "}
+                <span 
+                  onClick={() => { setStep(1); setOtp(""); }} 
+                  style={{ color: "var(--violet)", cursor: "pointer", fontWeight: "600", textDecoration: "underline", marginLeft: "4px" }}
+                >
+                  Change
+                </span>
               </p>
             </div>
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+              <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+                Didn't receive code?
+              </span>
+              <button
+                type="button"
+                onClick={handleSendOtp}
+                disabled={cooldown > 0 || isLoading}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: cooldown > 0 ? "var(--text-muted)" : "var(--violet)",
+                  fontWeight: "600",
+                  fontSize: "12.5px",
+                  cursor: cooldown > 0 ? "not-allowed" : "pointer",
+                  padding: "4px 8px"
+                }}
+              >
+                {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend OTP"}
+              </button>
+            </div>
             
-            <button type="submit" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', marginTop: '24px', width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: "var(--violet)", color: "var(--primary-foreground)", fontWeight: "600", cursor: "pointer" }} disabled={isLoading}>
+            <button type="submit" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: "var(--violet)", color: "var(--primary-foreground)", fontWeight: "600", cursor: "pointer" }} disabled={isLoading}>
               <span>{isLoading ? "Verifying..." : "Verify OTP"}</span>
             </button>
           </form>

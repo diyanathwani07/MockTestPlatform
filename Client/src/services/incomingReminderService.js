@@ -316,6 +316,51 @@ class IncomingReminderService {
 
 export const incomingReminderService = new IncomingReminderService();
 
+// Listen for native notification actions (Answer / Decline) and incoming call intents on Android/iOS
+if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
+  try {
+    IncomingReminder.addListener('onCallAction', async (data) => {
+      console.log('[IncomingReminderService] Received native onCallAction:', data);
+      if (!data) return;
+      if (data.action === 'decline') {
+        await incomingReminderService.rejectReminder(data.scheduleId);
+      } else if (data.action === 'answer') {
+        await incomingReminderService.acceptReminder(data.scheduleId);
+      }
+    });
+
+    IncomingReminder.addListener('onIncomingCallIntent', async (data) => {
+      console.log('[IncomingReminderService] Received native onIncomingCallIntent:', data);
+      if (!data) return;
+      if (data.action === 'answer') {
+        await incomingReminderService.acceptReminder(data.scheduleId);
+      } else if (data.action === 'decline') {
+        await incomingReminderService.rejectReminder(data.scheduleId);
+      } else {
+        incomingReminderService.handleIncomingReminder(data);
+      }
+    });
+
+    // Check for any pending call on cold start
+    IncomingReminder.getPendingCall().then((res) => {
+      if (res && res.hasPending && res.call) {
+        console.log('[IncomingReminderService] Retrieved pending call on launch:', res.call);
+        if (res.call.action === 'answer') {
+          incomingReminderService.acceptReminder(res.call.scheduleId);
+        } else if (res.call.action === 'decline') {
+          incomingReminderService.rejectReminder(res.call.scheduleId);
+        } else {
+          incomingReminderService.handleIncomingReminder(res.call);
+        }
+      }
+    }).catch((err) => {
+      console.warn('[IncomingReminderService] getPendingCall non-blocking warning:', err?.message || err);
+    });
+  } catch (err) {
+    console.warn('[IncomingReminderService] Error binding native reminder listeners:', err?.message || err);
+  }
+}
+
 // Listen for background FCM push messages dispatched to open tabs via Service Worker postMessage
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (event) => {

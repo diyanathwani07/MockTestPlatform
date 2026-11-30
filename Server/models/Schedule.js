@@ -78,6 +78,26 @@ const scheduleSchema = new mongoose.Schema(
       default: "PENDING",
       index: true
     },
+    // Batch & Broadcast campaign tracking
+    batchId: {
+      type: String,
+      default: null,
+      index: true
+    },
+    isBroadcast: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
+    broadcastTotal: {
+      type: Number,
+      default: 1
+    },
+    targetAudience: {
+      type: String,
+      enum: ["single", "selected", "all", "all_enrolled", null],
+      default: "single"
+    },
     language: {
       type: String,
       enum: ["en", "hi", "auto"],

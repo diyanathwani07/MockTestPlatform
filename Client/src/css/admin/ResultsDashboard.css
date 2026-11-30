@@ -29,9 +29,9 @@
 }
 
 .btn-export {
-  background: var(--violet);
+  background: var(--primary);
   border: none;
-  color: #ffffff;
+  color: var(--primary-foreground, #ffffff);
   padding: 0 16px;
   height: 38px;
   border-radius: 100px;
@@ -45,14 +45,19 @@
   white-space: nowrap;
 }
 
+.btn-export svg {
+  color: var(--primary-foreground, #ffffff);
+  stroke: var(--primary-foreground, #ffffff);
+}
+
 .btn-export:hover {
-  background: #5B2FD3;
+  opacity: 0.92;
 }
 
 .btn-filter {
-  background: var(--violet);
+  background: var(--primary);
   border: none;
-  color: white;
+  color: var(--primary-foreground, #ffffff);
   padding: 10px 16px;
   border-radius: 8px;
   font-weight: 600;

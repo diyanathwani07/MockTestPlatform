@@ -78,7 +78,7 @@ function ManageQuizzes() {
     };
   }, [activeDropdown]);
   const [selectedExportQuiz, setSelectedExportQuiz] = useState(null);
-  const [viewMode, setViewMode] = useState("explorer"); // "explorer" | "active" | "recycle"
+  const [viewMode, setViewMode] = useState("active"); // "explorer" | "active" | "recycle"
   const [ownershipTab, setOwnershipTab] = useState("mine"); // "mine" or "all"
   const navigate = useNavigate();
 
@@ -460,7 +460,7 @@ function ManageQuizzes() {
 
             {/* Top Row: Title, Subtitle & Action Controls */}
             <div className="manage-quizzes-header-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%", flexWrap: "wrap", gap: "16px" }}>
-              <div style={{ textAlign: "left", flex: "1 1 260px" }}>
+              <div style={{ textAlign: "left", flex: isMobile ? "0 0 auto" : "1 1 260px" }}>
                 <h1 style={{ fontSize: isMobile ? "18px" : "22px", fontWeight: "700", color: "var(--text-primary)", margin: "0 0 4px 0", letterSpacing: "-0.01em" }}>
                   Quiz Management
                 </h1>
@@ -483,28 +483,6 @@ function ManageQuizzes() {
                 }}>
                   <button
                     type="button"
-                    onClick={() => setViewMode("explorer")}
-                    style={{
-                      padding: "6px 14px",
-                      borderRadius: "7px",
-                      border: "none",
-                      fontSize: "12.5px",
-                      fontWeight: viewMode === "explorer" ? "600" : "500",
-                      cursor: "pointer",
-                      backgroundColor: viewMode === "explorer" ? "var(--bg-card)" : "transparent",
-                      color: viewMode === "explorer" ? "var(--text-primary)" : "var(--text-secondary)",
-                      boxShadow: viewMode === "explorer" ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
-                      transition: "all 0.15s ease",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px"
-                    }}
-                  >
-                    <FolderOpen size={14} style={{ color: viewMode === "explorer" ? "var(--primary)" : "currentColor" }} />
-                    <span>Folders & Reshuffle</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setViewMode("active")}
                     style={{
                       padding: "6px 14px",
@@ -524,6 +502,28 @@ function ManageQuizzes() {
                   >
                     <List size={14} style={{ color: viewMode === "active" ? "var(--primary)" : "currentColor" }} />
                     <span>Classic List</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("explorer")}
+                    style={{
+                      padding: "6px 14px",
+                      borderRadius: "7px",
+                      border: "none",
+                      fontSize: "12.5px",
+                      fontWeight: viewMode === "explorer" ? "600" : "500",
+                      cursor: "pointer",
+                      backgroundColor: viewMode === "explorer" ? "var(--bg-card)" : "transparent",
+                      color: viewMode === "explorer" ? "var(--text-primary)" : "var(--text-secondary)",
+                      boxShadow: viewMode === "explorer" ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+                      transition: "all 0.15s ease",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px"
+                    }}
+                  >
+                    <FolderOpen size={14} style={{ color: viewMode === "explorer" ? "var(--primary)" : "currentColor" }} />
+                    <span>Folders & Reshuffle</span>
                   </button>
                   <button
                     type="button"

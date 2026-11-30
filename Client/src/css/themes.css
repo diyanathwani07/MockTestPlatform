@@ -606,10 +606,13 @@ body.dark-mode :is(.lb-filter-select-mob, .lb-filter-select, .lb-dropdown-opt, [
   --violet: #ffffff;
 }
 
-/* --- Vercel Component Overrides: 100% Monochrome Black & White --- */
+/* --- Vercel Component Overrides: 100% Monochrome Black & White (Also applies to Original Default Dark Theme) --- */
 html.theme-vercel.dark,
 html.theme-vercel.dark body,
-.theme-vercel.dark {
+.theme-vercel.dark,
+html.dark:not([class*="theme-"]),
+html.dark:not([class*="theme-"]) body,
+body.dark-mode:not([class*="theme-"]) {
   --bg-page: #000000 !important;
   --bg-card: #111111 !important;
   --bg-panel: #111111 !important;
@@ -625,22 +628,28 @@ html.theme-vercel.dark body,
   --violet: #ffffff !important;
 }
 
-/* Vercel Dark: Active Sidebar Links (White bg, Black text/icon) */
+/* Vercel & Original Dark: Active Sidebar Links (White bg, Black text/icon) */
 html.theme-vercel.dark .sidebar-link.active,
 html.theme-vercel.dark .admin-sidebar .sidebar-link.active,
-html.theme-vercel.dark .student-sidebar .sidebar-link.active {
+html.theme-vercel.dark .student-sidebar .sidebar-link.active,
+html.dark:not([class*="theme-"]) .sidebar-link.active,
+html.dark:not([class*="theme-"]) .admin-sidebar .sidebar-link.active,
+html.dark:not([class*="theme-"]) .student-sidebar .sidebar-link.active {
   background: #ffffff !important;
   color: #000000 !important;
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2) !important;
 }
 html.theme-vercel.dark .sidebar-link.active svg,
 html.theme-vercel.dark .admin-sidebar .sidebar-link.active svg,
-html.theme-vercel.dark .student-sidebar .sidebar-link.active svg {
+html.theme-vercel.dark .student-sidebar .sidebar-link.active svg,
+html.dark:not([class*="theme-"]) .sidebar-link.active svg,
+html.dark:not([class*="theme-"]) .admin-sidebar .sidebar-link.active svg,
+html.dark:not([class*="theme-"]) .student-sidebar .sidebar-link.active svg {
   color: #000000 !important;
   stroke: #000000 !important;
 }
 
-/* Vercel Dark: Primary buttons & Auth submit buttons (White bg, Black text) */
+/* Vercel & Original Dark: Primary buttons & Auth submit buttons (White bg, Black text) */
 html.theme-vercel.dark .btn-prepmark-primary,
 html.theme-vercel.dark button.btn-prepmark-primary,
 html.theme-vercel.dark .practice-create-btn,
@@ -651,7 +660,18 @@ html.theme-vercel.dark .acb-fab,
 html.theme-vercel.dark .login-page button[type="submit"],
 html.theme-vercel.dark .login-card button[type="submit"],
 html.theme-vercel.dark .register-card button,
-html.theme-vercel.dark .forgot-password-card button[type="submit"] {
+html.theme-vercel.dark .forgot-password-card button[type="submit"],
+html.dark:not([class*="theme-"]) .btn-prepmark-primary,
+html.dark:not([class*="theme-"]) button.btn-prepmark-primary,
+html.dark:not([class*="theme-"]) .practice-create-btn,
+html.dark:not([class*="theme-"]) .practice-toggle-active,
+html.dark:not([class*="theme-"]) .btn-primary,
+html.dark:not([class*="theme-"]) .manage-command-btn.primary,
+html.dark:not([class*="theme-"]) .acb-fab,
+html.dark:not([class*="theme-"]) .login-page button[type="submit"],
+html.dark:not([class*="theme-"]) .login-card button[type="submit"],
+html.dark:not([class*="theme-"]) .register-card button,
+html.dark:not([class*="theme-"]) .forgot-password-card button[type="submit"] {
   background-color: #ffffff !important;
   color: #000000 !important;
   border: 1px solid #ffffff !important;
@@ -667,7 +687,18 @@ html.theme-vercel.dark .acb-fab:hover,
 html.theme-vercel.dark .login-page button[type="submit"]:hover,
 html.theme-vercel.dark .login-card button[type="submit"]:hover,
 html.theme-vercel.dark .register-card button:hover,
-html.theme-vercel.dark .forgot-password-card button[type="submit"]:hover {
+html.theme-vercel.dark .forgot-password-card button[type="submit"]:hover,
+html.dark:not([class*="theme-"]) .btn-prepmark-primary:hover,
+html.dark:not([class*="theme-"]) button.btn-prepmark-primary:hover,
+html.dark:not([class*="theme-"]) .practice-create-btn:hover,
+html.dark:not([class*="theme-"]) .practice-toggle-active:hover,
+html.dark:not([class*="theme-"]) .btn-primary:hover,
+html.dark:not([class*="theme-"]) .manage-command-btn.primary:hover,
+html.dark:not([class*="theme-"]) .acb-fab:hover,
+html.dark:not([class*="theme-"]) .login-page button[type="submit"]:hover,
+html.dark:not([class*="theme-"]) .login-card button[type="submit"]:hover,
+html.dark:not([class*="theme-"]) .register-card button:hover,
+html.dark:not([class*="theme-"]) .forgot-password-card button[type="submit"]:hover {
   background-color: #eaeaea !important;
   color: #000000 !important;
 }
@@ -680,7 +711,17 @@ html.theme-vercel.dark .login-card button[type="submit"] svg,
 html.theme-vercel.dark .login-page button[type="submit"] span,
 html.theme-vercel.dark .login-card button[type="submit"] span,
 html.theme-vercel.dark .register-card button *,
-html.theme-vercel.dark .forgot-password-card button[type="submit"] * {
+html.theme-vercel.dark .forgot-password-card button[type="submit"] *,
+html.dark:not([class*="theme-"]) .btn-prepmark-primary svg,
+html.dark:not([class*="theme-"]) button.btn-prepmark-primary svg,
+html.dark:not([class*="theme-"]) .practice-create-btn svg,
+html.dark:not([class*="theme-"]) .acb-fab svg,
+html.dark:not([class*="theme-"]) .login-page button[type="submit"] svg,
+html.dark:not([class*="theme-"]) .login-card button[type="submit"] svg,
+html.dark:not([class*="theme-"]) .login-page button[type="submit"] span,
+html.dark:not([class*="theme-"]) .login-card button[type="submit"] span,
+html.dark:not([class*="theme-"]) .register-card button *,
+html.dark:not([class*="theme-"]) .forgot-password-card button[type="submit"] * {
   color: #000000 !important;
   stroke: #000000 !important;
 }
@@ -745,50 +786,59 @@ html.theme-vercel:not(.dark) .forgot-password-card button[type="submit"] * {
   stroke: #ffffff !important;
 }
 
-/* Vercel Both: Carousel Active Dot (Monochrome) */
-html.theme-vercel.dark .tp-pagination-dot.is-active {
+/* Vercel & Original Dark: Carousel Active Dot (Monochrome) */
+html.theme-vercel.dark .tp-pagination-dot.is-active,
+html.dark:not([class*="theme-"]) .tp-pagination-dot.is-active {
   background-color: #ffffff !important;
 }
 html.theme-vercel:not(.dark) .tp-pagination-dot.is-active {
   background-color: #000000 !important;
 }
 
-/* Vercel Both: Remove all purple from action view & view all buttons */
-html.theme-vercel :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]) {
+/* Vercel & Original Dark: Action view & view all buttons */
+html.theme-vercel :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]),
+html.dark:not([class*="theme-"]) :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]) {
   background: var(--secondary) !important;
   color: var(--foreground) !important;
   border: 1px solid var(--border) !important;
 }
-html.theme-vercel :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]):hover {
+html.theme-vercel :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]):hover,
+html.dark:not([class*="theme-"]) :is(.dashboard-view-all-btn, .btn-add-plan, [class*="view-all"]):hover {
   background: var(--primary) !important;
   color: var(--primary-foreground) !important;
 }
-html.theme-vercel .tk-action-view-btn {
+html.theme-vercel .tk-action-view-btn,
+html.dark:not([class*="theme-"]) .tk-action-view-btn {
   color: var(--foreground) !important;
   border-color: var(--border) !important;
 }
-html.theme-vercel .tk-action-view-btn svg {
+html.theme-vercel .tk-action-view-btn svg,
+html.dark:not([class*="theme-"]) .tk-action-view-btn svg {
   color: var(--foreground) !important;
   stroke: currentColor !important;
 }
 
-/* Vercel Brand Icon */
-html.theme-vercel .sidebar-brand-icon {
+/* Vercel & Original Dark Brand Icon */
+html.theme-vercel .sidebar-brand-icon,
+html.dark:not([class*="theme-"]) .sidebar-brand-icon {
   background: var(--primary) !important;
   color: var(--primary-foreground) !important;
 }
-html.theme-vercel .sidebar-brand-icon svg {
+html.theme-vercel .sidebar-brand-icon svg,
+html.dark:not([class*="theme-"]) .sidebar-brand-icon svg {
   color: var(--primary-foreground) !important;
   stroke: var(--primary-foreground) !important;
 }
 
-/* Vercel Banner Nav Arrows Hover */
-html.theme-vercel.dark .tp-banner-nav-btn:hover {
+/* Vercel & Original Dark Banner Nav Arrows Hover */
+html.theme-vercel.dark .tp-banner-nav-btn:hover,
+html.dark:not([class*="theme-"]) .tp-banner-nav-btn:hover {
   background-color: #ffffff !important;
   color: #000000 !important;
   border-color: #ffffff !important;
 }
-html.theme-vercel.dark .tp-banner-nav-btn:hover svg {
+html.theme-vercel.dark .tp-banner-nav-btn:hover svg,
+html.dark:not([class*="theme-"]) .tp-banner-nav-btn:hover svg {
   stroke: #000000 !important;
 }
 html.theme-vercel:not(.dark) .tp-banner-nav-btn:hover {
@@ -806,15 +856,23 @@ html.theme-vercel:not(.dark) .tp-banner-nav-btn:hover svg {
    ========================================================================== */
 :root .action-dots-btn,
 html[class*="theme-"] .action-dots-btn {
-  color: var(--text-primary, #111827) !important;
-  background: rgba(0, 0, 0, 0.04) !important;
-  border-color: var(--border-color, #d1d5db) !important;
+  color: var(--text-secondary, #6b7280) !important;
+  background: var(--bg-input, rgba(0, 0, 0, 0.03)) !important;
+  border-color: var(--border-color, #e5e7eb) !important;
 }
 body.dark-mode .action-dots-btn,
 html[class*="theme-"].dark .action-dots-btn {
+  color: var(--text-secondary, #a1a1aa) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+:root .action-dots-btn:hover,
+html[class*="theme-"] .action-dots-btn:hover,
+body.dark-mode .action-dots-btn:hover,
+html[class*="theme-"].dark .action-dots-btn:hover {
   color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
 }
 
 :root .tk-action-view-btn,

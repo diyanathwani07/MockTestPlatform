@@ -7,7 +7,7 @@ import "../css/admin/AdminLayout.css";
 import "../css/admin/ManageQuizzes.css";
 import "../css/AdminTickets.css";
 import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
-import { X, User, ShieldCheck, Clock, Activity, Phone, Eye, EyeOff, BarChart2, Settings, AlertTriangle, Edit, History, Ticket, UserMinus, UserCheck, Key, Trash2, ArrowLeft, Calendar, Medal, Mail, ExternalLink, Shield, ChevronDown, FileText, Target, BookOpen, Sparkles } from 'lucide-react';
+import { X, User, ShieldCheck, Clock, Activity, Phone, Eye, EyeOff, BarChart2, Settings, AlertTriangle, Edit, History, Ticket, UserMinus, UserCheck, Key, Trash2, ArrowLeft, Calendar, Medal, Mail, ExternalLink, Shield, ChevronDown, FileText, Target, BookOpen, Sparkles, MoreHorizontal } from 'lucide-react';
 
 const ALL_PERMISSIONS = [
   { key: "dashboard",             label: "Dashboard" },
@@ -1238,7 +1238,7 @@ function Users() {
                                 setActiveDropdown(activeDropdown === u._id ? null : u._id);
                               }}
                             >
-                              ⋮
+                              <MoreHorizontal size={15} />
                             </button>
 
                             {activeDropdown === u._id && (

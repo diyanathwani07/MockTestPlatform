@@ -195,7 +195,11 @@ export default function CourseAnalyticsModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 shadow-md border-none cursor-pointer transition-colors"
+            style={{
+              backgroundColor: "var(--sidebar-active-bg, var(--primary, #6E3FF3))",
+              color: "var(--sidebar-active-text, var(--primary-foreground, #ffffff))"
+            }}
+            className="px-5 py-2 rounded-xl text-xs font-bold shadow-md border-none cursor-pointer transition-colors"
           >
             Done
           </button>

@@ -8,7 +8,9 @@ import {
   Folder,
   AlertTriangle,
   Clock,
-  CheckCircle2
+  CheckCircle2,
+  FileQuestion,
+  Sparkles
 } from "lucide-react";
 
 export default function RecycleBinDrawer({
@@ -29,6 +31,12 @@ export default function RecycleBinDrawer({
   useEffect(() => {
     if (!isOpen) return;
     fetchRecycleBin();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
   const fetchRecycleBin = async () => {
@@ -63,7 +71,7 @@ export default function RecycleBinDrawer({
   };
 
   const handlePermanentDelete = async (quiz) => {
-    if (!window.confirm(`Permanently destroy "${quiz.title}"? This cannot be undone.`)) {
+    if (!window.confirm(`Permanently destroy "${quiz.title}"? This action CANNOT be undone.`)) {
       return;
     }
     setActionLoadingId(quiz._id);
@@ -81,49 +89,137 @@ export default function RecycleBinDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 99999,
+        backgroundColor: "rgba(0, 0, 0, 0.65)",
+        backdropFilter: "blur(6px)",
+        display: "flex",
+        justifyContent: "flex-end",
+        animation: "fadeIn 0.2s ease"
+      }}
+      onClick={onClose}
+    >
       <div
-        className="w-full max-w-md h-full shadow-2xl flex flex-col justify-between border-l animate-slideInRight"
-        style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)", color: "var(--text-primary)" }}
+        style={{
+          width: "100%",
+          maxWidth: "480px",
+          height: "100%",
+          backgroundColor: "var(--bg-card)",
+          borderLeft: "1px solid var(--border-color)",
+          color: "var(--text-primary)",
+          boxShadow: "-10px 0 35px rgba(0, 0, 0, 0.4)",
+          display: "flex",
+          flexDirection: "column",
+          animation: "slideInRight 0.25s ease"
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div
-          className="flex items-center justify-between px-6 py-4 border-b"
-          style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border-color)" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "20px 24px",
+            borderBottom: "1px solid var(--border-color)",
+            backgroundColor: "var(--bg-input)"
+          }}
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center">
-              <Trash2 size={18} />
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "12px",
+                backgroundColor: "rgba(239, 68, 68, 0.12)",
+                color: "#ef4444",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px solid rgba(239, 68, 68, 0.25)"
+              }}
+            >
+              <Trash2 size={20} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-foreground m-0">Recycle Bin</h3>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 m-0">
-                {quizzes.length} deleted test{quizzes.length !== 1 ? "s" : ""}
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "var(--text-primary)" }}>
+                  Recycle Bin
+                </h3>
+                <span
+                  style={{
+                    padding: "2px 8px",
+                    borderRadius: "10px",
+                    fontSize: "11px",
+                    fontWeight: "700",
+                    backgroundColor: "rgba(239, 68, 68, 0.15)",
+                    color: "#ef4444"
+                  }}
+                >
+                  {quizzes.length}
+                </span>
+              </div>
+              <p style={{ margin: "2px 0 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+                Restore deleted tests or permanently destroy them
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-accent transition-colors bg-transparent border-none cursor-pointer"
+            style={{
+              width: "34px",
+              height: "34px",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "var(--text-secondary)",
+              backgroundColor: "transparent",
+              border: "1px solid var(--border-color)",
+              cursor: "pointer",
+              transition: "all 0.15s ease"
+            }}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* List of Deleted Quizzes */}
-        <div className="p-4 overflow-y-auto flex-1 space-y-2.5">
+        <div style={{ padding: "16px", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: "12px" }}>
           {loading ? (
-            <div className="p-12 text-center text-gray-400 dark:text-gray-500 flex flex-col items-center justify-center">
-              <RefreshCw size={20} className="animate-spin text-primary mb-2" />
-              <span className="text-xs font-semibold">Loading recycle bin...</span>
+            <div style={{ padding: "60px 0", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+              <RefreshCw size={24} className="animate-spin" style={{ color: "#6E3FF3" }} />
+              <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)" }}>Loading recycle bin...</span>
             </div>
           ) : quizzes.length === 0 ? (
-            <div className="p-12 text-center text-gray-400 dark:text-gray-500 flex flex-col items-center justify-center">
-              <CheckCircle2 size={36} className="text-emerald-500 mb-2" />
-              <p className="text-xs font-bold text-gray-700 dark:text-gray-300 m-0">Recycle bin is empty</p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Deleted items will appear here for recovery</p>
+            <div style={{ padding: "60px 20px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+              <div
+                style={{
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "16px",
+                  backgroundColor: "rgba(16, 185, 129, 0.1)",
+                  color: "#10b981",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: "4px"
+                }}
+              >
+                <CheckCircle2 size={28} />
+              </div>
+              <p style={{ margin: 0, fontSize: "14px", fontWeight: "700", color: "var(--text-primary)" }}>Recycle bin is empty</p>
+              <p style={{ margin: 0, fontSize: "12px", color: "var(--text-muted)", maxWidth: "260px" }}>
+                Deleted quizzes are safely archived here for instant restoration before permanent removal.
+              </p>
             </div>
           ) : (
             quizzes.map((quiz) => {
@@ -140,42 +236,128 @@ export default function RecycleBinDrawer({
               return (
                 <div
                   key={quiz._id}
-                  className="p-3.5 rounded-2xl bg-gray-50 dark:bg-input border border-gray-200/90 dark:border-border hover:border-gray-300 dark:hover:border-primary/40 transition-all flex flex-col justify-between"
+                  style={{
+                    padding: "16px",
+                    borderRadius: "14px",
+                    backgroundColor: "var(--bg-input)",
+                    border: "1px solid var(--border-color)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                    transition: "all 0.15s ease"
+                  }}
                 >
-                  <div>
-                    <h4 className="text-xs font-bold text-gray-900 dark:text-foreground m-0 line-clamp-1">
-                      {quiz.title}
-                    </h4>
-                    <div className="flex items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400 mt-1">
-                      <span className="flex items-center gap-1">
-                        <Folder size={11} className="text-primary" />
-                        <span>{quiz.originalFolderName || "Home"}</span>
-                      </span>
-                      <span>•</span>
-                      <span>{quiz.questionCount || 0} Questions</span>
-                      <span>•</span>
-                      <span>{dateStr}</span>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
+                    <div>
+                      <h4
+                        style={{
+                          margin: 0,
+                          fontSize: "13.5px",
+                          fontWeight: "700",
+                          color: "var(--text-primary)",
+                          lineHeight: "1.4"
+                        }}
+                      >
+                        {quiz.title}
+                      </h4>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "6px" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            color: "var(--text-secondary)",
+                            padding: "2px 8px",
+                            borderRadius: "6px",
+                            backgroundColor: "var(--bg-card)",
+                            border: "1px solid var(--border-color)"
+                          }}
+                        >
+                          <Folder size={11} style={{ color: "#f59e0b" }} />
+                          <span>{quiz.originalFolderName || "Home"}</span>
+                        </span>
+
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            color: "var(--text-secondary)",
+                            padding: "2px 8px",
+                            borderRadius: "6px",
+                            backgroundColor: "var(--bg-card)",
+                            border: "1px solid var(--border-color)"
+                          }}
+                        >
+                          <FileQuestion size={11} style={{ color: "#6E3FF3" }} />
+                          <span>{quiz.questionCount || 0} Qs</span>
+                        </span>
+
+                        <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                          Deleted {dateStr}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2.5 mt-2.5 border-t border-gray-200/60 dark:border-border">
+                  {/* Actions Row */}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      gap: "8px",
+                      paddingTop: "10px",
+                      borderTop: "1px solid var(--border-color)"
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() => handleRestore(quiz._id)}
                       disabled={isActioning}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg border border-emerald-200/60 dark:border-emerald-800/50 cursor-pointer transition-colors disabled:opacity-50"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "6px 14px",
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        color: "#10b981",
+                        backgroundColor: "rgba(16, 185, 129, 0.12)",
+                        border: "1px solid rgba(16, 185, 129, 0.3)",
+                        borderRadius: "8px",
+                        cursor: isActioning ? "not-allowed" : "pointer",
+                        transition: "all 0.15s ease"
+                      }}
                     >
-                      <RotateCcw size={12} className={isActioning ? "animate-spin" : ""} />
-                      <span>Restore</span>
+                      <RotateCcw size={13} className={isActioning ? "animate-spin" : ""} />
+                      <span>{isActioning ? "Restoring..." : "Restore"}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handlePermanentDelete(quiz)}
                       disabled={isActioning}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg border-none cursor-pointer transition-colors disabled:opacity-50"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "6px 14px",
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        color: "#ef4444",
+                        backgroundColor: "rgba(239, 68, 68, 0.08)",
+                        border: "1px solid rgba(239, 68, 68, 0.25)",
+                        borderRadius: "8px",
+                        cursor: isActioning ? "not-allowed" : "pointer",
+                        transition: "all 0.15s ease"
+                      }}
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={13} />
                       <span>Purge</span>
                     </button>
                   </div>
@@ -186,12 +368,32 @@ export default function RecycleBinDrawer({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-100 dark:border-border bg-gray-50/50 dark:bg-input/50 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <div
+          style={{
+            padding: "16px 24px",
+            borderTop: "1px solid var(--border-color)",
+            backgroundColor: "var(--bg-input)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: "12px",
+            color: "var(--text-secondary)"
+          }}
+        >
           <span>Items retained for recovery</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-accent border-none cursor-pointer transition-colors"
+            style={{
+              padding: "8px 18px",
+              borderRadius: "10px",
+              fontSize: "12.5px",
+              fontWeight: "600",
+              color: "var(--text-primary)",
+              backgroundColor: "var(--bg-card)",
+              border: "1px solid var(--border-color)",
+              cursor: "pointer"
+            }}
           >
             Close
           </button>

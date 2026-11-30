@@ -1173,6 +1173,7 @@ export default function VoiceSettings() {
 
           {/* Navigation Tabs */}
           <div
+            className="voice-settings-nav-tabs"
             style={{
               display: "flex",
               alignItems: "center",
@@ -1180,7 +1181,10 @@ export default function VoiceSettings() {
               borderBottom: "1px solid var(--border-color, rgba(255, 255, 255, 0.08))",
               marginBottom: "24px",
               overflowX: "auto",
-              paddingBottom: "8px"
+              paddingBottom: "8px",
+              WebkitOverflowScrolling: "touch",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none"
             }}
           >
             {[

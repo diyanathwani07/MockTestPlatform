@@ -682,99 +682,371 @@ export default function AppXCourseEditorModal({
 
                 {/* ── STEP 2: PRICING & VALIDITY ── */}
                 {activeTab === 2 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+                    {/* Header info banner */}
+                    <div
+                      style={{
+                        padding: "12px 16px",
+                        borderRadius: "12px",
+                        backgroundColor: "rgba(110, 63, 243, 0.08)",
+                        border: "1px solid rgba(110, 63, 243, 0.25)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px"
+                      }}
+                    >
+                      <IndianRupee size={18} style={{ color: "#6E3FF3", flexShrink: 0 }} />
+                      <div style={{ fontSize: "12px", color: "var(--text-primary)" }}>
+                        Configure the pricing anchor, student selling price, and course validity period. Changes update the live student preview instantly.
+                      </div>
+                    </div>
+
+                    {/* Pricing Inputs Grid */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-                      {/* MRP */}
-                      <div style={{ padding: "16px", borderRadius: "12px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)" }}>
-                        <label style={{ display: "block", fontSize: "11.5px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-secondary)", marginBottom: "4px" }}>
-                          Original MRP (₹)
-                        </label>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                          <span style={{ fontSize: "15px", fontWeight: "700", color: "var(--text-muted)" }}>₹</span>
+                      {/* Original MRP */}
+                      <div
+                        style={{
+                          padding: "18px",
+                          borderRadius: "14px",
+                          border: "1px solid var(--border-color)",
+                          backgroundColor: "var(--bg-input)",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "8px"
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                          <label style={{ fontSize: "11.5px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-secondary)" }}>
+                            Original MRP (₹)
+                          </label>
+                          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Anchor / Strikethrough</span>
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            padding: "8px 12px",
+                            borderRadius: "10px",
+                            backgroundColor: "var(--bg-card)",
+                            border: "1.5px solid var(--border-color)",
+                            transition: "border-color 0.2s"
+                          }}
+                        >
+                          <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--text-muted)" }}>₹</span>
                           <input
                             type="number"
                             min="0"
+                            placeholder="999"
                             value={mrp}
-                            onChange={(e) => setMrp(Number(e.target.value) || 0)}
-                            style={{ width: "100%", fontSize: "18px", fontWeight: "700", color: "var(--text-primary)", backgroundColor: "transparent", border: "none", outline: "none" }}
+                            onChange={(e) => setMrp(Math.max(0, Number(e.target.value) || 0))}
+                            style={{
+                              width: "100%",
+                              fontSize: "18px",
+                              fontWeight: "700",
+                              color: "var(--text-primary)",
+                              backgroundColor: "transparent",
+                              border: "none",
+                              outline: "none"
+                            }}
                           />
                         </div>
-                        <p style={{ margin: "4px 0 0 0", fontSize: "11px", color: "var(--text-muted)" }}>Crossed-out anchor price</p>
+                        <p style={{ margin: 0, fontSize: "11px", color: "var(--text-muted)" }}>
+                          Displays as crossed-out original price (e.g. <span style={{ textDecoration: "line-through" }}>₹{mrp || 999}</span>)
+                        </p>
                       </div>
 
                       {/* Selling Price */}
-                      <div style={{ padding: "16px", borderRadius: "12px", border: "1px solid rgba(16, 185, 129, 0.3)", backgroundColor: "rgba(16, 185, 129, 0.08)" }}>
-                        <label style={{ display: "block", fontSize: "11.5px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "#10b981", marginBottom: "4px" }}>
-                          Discounted Selling Price (₹)
-                        </label>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                          <span style={{ fontSize: "15px", fontWeight: "700", color: "#10b981" }}>₹</span>
+                      <div
+                        style={{
+                          padding: "18px",
+                          borderRadius: "14px",
+                          border: "1.5px solid rgba(16, 185, 129, 0.4)",
+                          backgroundColor: "rgba(16, 185, 129, 0.06)",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "8px"
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                          <label style={{ fontSize: "11.5px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "#10b981" }}>
+                            Discounted Selling Price (₹)
+                          </label>
+                          <span style={{ fontSize: "11px", fontWeight: "700", color: "#10b981" }}>
+                            {discountPercent > 0 ? `${discountPercent}% OFF` : "Full Price"}
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            padding: "8px 12px",
+                            borderRadius: "10px",
+                            backgroundColor: "var(--bg-card)",
+                            border: "1.5px solid rgba(16, 185, 129, 0.5)"
+                          }}
+                        >
+                          <span style={{ fontSize: "16px", fontWeight: "700", color: "#10b981" }}>₹</span>
                           <input
                             type="number"
                             min="0"
+                            placeholder="299"
                             value={price}
-                            onChange={(e) => setPrice(Number(e.target.value) || 0)}
-                            style={{ width: "100%", fontSize: "18px", fontWeight: "700", color: "#10b981", backgroundColor: "transparent", border: "none", outline: "none" }}
+                            onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
+                            style={{
+                              width: "100%",
+                              fontSize: "18px",
+                              fontWeight: "700",
+                              color: "#10b981",
+                              backgroundColor: "transparent",
+                              border: "none",
+                              outline: "none"
+                            }}
                           />
                         </div>
-                        <p style={{ margin: "4px 0 0 0", fontSize: "11px", fontWeight: "600", color: "#10b981" }}>
-                          {discountPercent > 0 ? `Student saves ${discountPercent}% off MRP` : "No discount applied"}
+                        <p style={{ margin: 0, fontSize: "11px", fontWeight: "600", color: "#10b981" }}>
+                          {price === 0 ? "Free Course (No payment required)" : discountPercent > 0 ? `Student saves ₹${Math.max(0, mrp - price)} (${discountPercent}% off MRP)` : "Standard selling price"}
                         </p>
                       </div>
                     </div>
 
-                    {/* Validity Settings */}
-                    <div style={{ padding: "18px", borderRadius: "14px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)" }}>
-                      <label style={{ display: "block", fontSize: "11.5px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-secondary)", marginBottom: "12px" }}>
-                        Course Validity Period
-                      </label>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
-                        {[
-                          { id: "date", label: "Fixed Expiry Date", desc: "e.g. 30/06/2027" },
-                          { id: "days", label: "Days from Enrollment", desc: "e.g. 365 Days" },
-                          { id: "lifetime", label: "Lifetime Access", desc: "Permanent access" }
-                        ].map((v) => (
-                          <div
-                            key={v.id}
-                            onClick={() => setValidityType(v.id)}
+                    {/* Quick Discount Shortcut Bar */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", padding: "10px 14px", borderRadius: "10px", backgroundColor: "var(--bg-input)", border: "1px solid var(--border-color)" }}>
+                      <span style={{ fontSize: "11.5px", fontWeight: "600", color: "var(--text-muted)" }}>Quick Pricing Presets:</span>
+                      <button
+                        type="button"
+                        onClick={() => setPrice(0)}
+                        style={{ fontSize: "11px", fontWeight: "600", padding: "4px 10px", borderRadius: "6px", backgroundColor: price === 0 ? "rgba(16, 185, 129, 0.2)" : "var(--bg-card)", color: price === 0 ? "#10b981" : "var(--text-secondary)", border: "1px solid var(--border-color)", cursor: "pointer" }}
+                      >
+                        Free (₹0)
+                      </button>
+                      {[30, 50, 70, 80].map((pct) => {
+                        const calculatedPrice = Math.max(0, Math.round(mrp * (1 - pct / 100)));
+                        return (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={() => setPrice(calculatedPrice)}
                             style={{
-                              padding: "12px",
-                              borderRadius: "10px",
-                              border: validityType === v.id ? "1.5px solid #6E3FF3" : "1px solid var(--border-color)",
-                              backgroundColor: validityType === v.id ? "rgba(110, 63, 243, 0.1)" : "var(--bg-card)",
-                              color: validityType === v.id ? "var(--primary)" : "var(--text-primary)",
-                              cursor: "pointer",
-                              transition: "all 0.15s ease"
+                              fontSize: "11px",
+                              fontWeight: "600",
+                              padding: "4px 10px",
+                              borderRadius: "6px",
+                              backgroundColor: discountPercent === pct ? "rgba(110, 63, 243, 0.15)" : "var(--bg-card)",
+                              color: discountPercent === pct ? "#6E3FF3" : "var(--text-secondary)",
+                              border: discountPercent === pct ? "1px solid #6E3FF3" : "1px solid var(--border-color)",
+                              cursor: "pointer"
                             }}
                           >
-                            <p style={{ margin: 0, fontSize: "12.5px", fontWeight: "700" }}>{v.label}</p>
-                            <p style={{ margin: "2px 0 0 0", fontSize: "10.5px", color: "var(--text-secondary)" }}>{v.desc}</p>
-                          </div>
-                        ))}
+                            {pct}% Off (₹{calculatedPrice})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Validity Settings Section */}
+                    <div style={{ padding: "20px", borderRadius: "16px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+                        <div>
+                          <label style={{ display: "block", fontSize: "12px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-primary)" }}>
+                            Course Validity Period
+                          </label>
+                          <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
+                            Select how student access duration is determined after enrollment
+                          </span>
+                        </div>
+                        <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 10px", borderRadius: "8px", backgroundColor: "rgba(110, 63, 243, 0.12)", color: "#6E3FF3" }}>
+                          Active: {validityType === "lifetime" ? "Lifetime" : validityType === "days" ? `${validityDays} Days` : validityDate}
+                        </span>
                       </div>
 
+                      {/* 3 Interactive Cards */}
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+                        {[
+                          {
+                            id: "date",
+                            label: "Fixed Expiry Date",
+                            desc: validityType === "date" && validityDate ? `Expires: ${validityDate}` : "Specific calendar cutoff date",
+                            icon: Calendar
+                          },
+                          {
+                            id: "days",
+                            label: "Days from Enrollment",
+                            desc: validityType === "days" ? `Access: ${validityDays} Days` : "Dynamic days from purchase",
+                            icon: Clock
+                          },
+                          {
+                            id: "lifetime",
+                            label: "Lifetime Access",
+                            desc: "Permanent unlimited access",
+                            icon: Sparkles
+                          }
+                        ].map((v) => {
+                          const isSelected = validityType === v.id;
+                          const IconComp = v.icon;
+                          return (
+                            <div
+                              key={v.id}
+                              onClick={() => setValidityType(v.id)}
+                              style={{
+                                padding: "14px",
+                                borderRadius: "12px",
+                                border: isSelected ? "2px solid #6E3FF3" : "1px solid var(--border-color)",
+                                backgroundColor: isSelected ? "rgba(110, 63, 243, 0.1)" : "var(--bg-card)",
+                                color: isSelected ? "var(--text-primary)" : "var(--text-secondary)",
+                                cursor: "pointer",
+                                transition: "all 0.15s ease",
+                                position: "relative"
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
+                                <IconComp size={18} style={{ color: isSelected ? "#6E3FF3" : "var(--text-muted)" }} />
+                                {isSelected && (
+                                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#6E3FF3" }} />
+                                )}
+                              </div>
+                              <p style={{ margin: 0, fontSize: "13px", fontWeight: "700", color: isSelected ? "#6E3FF3" : "var(--text-primary)" }}>{v.label}</p>
+                              <p style={{ margin: "4px 0 0 0", fontSize: "11px", color: "var(--text-muted)" }}>{v.desc}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Contextual Config for Fixed Expiry Date */}
                       {validityType === "date" && (
-                        <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: "10px" }}>
-                          <label style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)" }}>Select Expiry Date:</label>
-                          <input
-                            type="date"
-                            value={validityDate}
-                            onChange={(e) => setValidityDate(e.target.value)}
-                            style={{ height: "36px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-card)", color: "var(--text-primary)", fontSize: "12px", outline: "none" }}
-                          />
+                        <div style={{ marginTop: "16px", padding: "16px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-color)", display: "flex", flexDirection: "column", gap: "12px" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+                            <div>
+                              <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--text-primary)", display: "block" }}>Select Exact Expiry Date</span>
+                              <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>All students will lose access on this date regardless of when they enrolled</span>
+                            </div>
+                            <input
+                              type="date"
+                              value={validityDate}
+                              onChange={(e) => setValidityDate(e.target.value)}
+                              style={{
+                                height: "38px",
+                                padding: "0 12px",
+                                borderRadius: "8px",
+                                border: "1.5px solid #6E3FF3",
+                                backgroundColor: "var(--bg-input)",
+                                color: "var(--text-primary)",
+                                fontSize: "13px",
+                                fontWeight: "600",
+                                outline: "none"
+                              }}
+                            />
+                          </div>
+
+                          {/* Quick Date Presets */}
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", paddingTop: "8px", borderTop: "1px solid var(--border-color)" }}>
+                            <span style={{ fontSize: "11px", fontWeight: "600", color: "var(--text-muted)" }}>Quick Jump:</span>
+                            {[
+                              { label: "+3 Months", months: 3 },
+                              { label: "+6 Months", months: 6 },
+                              { label: "+1 Year", months: 12 },
+                              { label: "+2 Years", months: 24 }
+                            ].map((preset, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                  const d = new Date();
+                                  d.setMonth(d.getMonth() + preset.months);
+                                  setValidityDate(d.toISOString().split("T")[0]);
+                                }}
+                                style={{
+                                  fontSize: "11px",
+                                  fontWeight: "600",
+                                  padding: "4px 10px",
+                                  borderRadius: "6px",
+                                  backgroundColor: "var(--bg-input)",
+                                  color: "var(--text-secondary)",
+                                  border: "1px solid var(--border-color)",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
 
+                      {/* Contextual Config for Days from Enrollment */}
                       {validityType === "days" && (
-                        <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: "10px" }}>
-                          <label style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)" }}>Days of Access:</label>
-                          <input
-                            type="number"
-                            min="1"
-                            value={validityDays}
-                            onChange={(e) => setValidityDays(Number(e.target.value) || 365)}
-                            style={{ width: "90px", height: "36px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-card)", color: "var(--text-primary)", fontSize: "13px", fontWeight: "700", outline: "none" }}
-                          />
+                        <div style={{ marginTop: "16px", padding: "16px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-color)", display: "flex", flexDirection: "column", gap: "12px" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+                            <div>
+                              <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--text-primary)", display: "block" }}>Access Duration (in Days)</span>
+                              <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Student access countdown begins on their specific purchase date</span>
+                            </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                              <input
+                                type="number"
+                                min="1"
+                                max="3650"
+                                value={validityDays}
+                                onChange={(e) => setValidityDays(Math.max(1, Number(e.target.value) || 1))}
+                                style={{
+                                  width: "100px",
+                                  height: "38px",
+                                  padding: "0 12px",
+                                  borderRadius: "8px",
+                                  border: "1.5px solid #6E3FF3",
+                                  backgroundColor: "var(--bg-input)",
+                                  color: "var(--text-primary)",
+                                  fontSize: "14px",
+                                  fontWeight: "700",
+                                  outline: "none"
+                                }}
+                              />
+                              <span style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-muted)" }}>Days</span>
+                            </div>
+                          </div>
+
+                          {/* Quick Days Presets */}
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", paddingTop: "8px", borderTop: "1px solid var(--border-color)" }}>
+                            <span style={{ fontSize: "11px", fontWeight: "600", color: "var(--text-muted)" }}>Presets:</span>
+                            {[
+                              { label: "30 Days (1 Mo)", days: 30 },
+                              { label: "90 Days (3 Mo)", days: 90 },
+                              { label: "180 Days (6 Mo)", days: 180 },
+                              { label: "365 Days (1 Yr)", days: 365 },
+                              { label: "730 Days (2 Yr)", days: 730 }
+                            ].map((preset, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setValidityDays(preset.days)}
+                                style={{
+                                  fontSize: "11px",
+                                  fontWeight: "600",
+                                  padding: "4px 10px",
+                                  borderRadius: "6px",
+                                  backgroundColor: validityDays === preset.days ? "rgba(110, 63, 243, 0.15)" : "var(--bg-input)",
+                                  color: validityDays === preset.days ? "#6E3FF3" : "var(--text-secondary)",
+                                  border: validityDays === preset.days ? "1px solid #6E3FF3" : "1px solid var(--border-color)",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Contextual info for Lifetime Access */}
+                      {validityType === "lifetime" && (
+                        <div style={{ marginTop: "16px", padding: "14px 16px", borderRadius: "12px", backgroundColor: "rgba(110, 63, 243, 0.08)", border: "1px solid rgba(110, 63, 243, 0.25)", display: "flex", alignItems: "center", gap: "10px" }}>
+                          <Sparkles size={18} style={{ color: "#6E3FF3", flexShrink: 0 }} />
+                          <div style={{ fontSize: "12px", color: "var(--text-primary)" }}>
+                            <strong>Lifetime Access Active:</strong> Enrolled students will have permanent access to all existing tests and any future content added to this course.
+                          </div>
                         </div>
                       )}
                     </div>

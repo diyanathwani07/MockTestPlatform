@@ -135,11 +135,28 @@ export default function AdminBanners() {
         <AdminNavbar title="Manage Banners" onNavigateBack={() => navigate("/admin/dashboard")} />
         <div className="admin-content">
           <div className="al-header">
-        <h1 className="al-title">Manage Banners</h1>
-        <button className="al-btn al-btn-primary" onClick={() => handleOpenModal()}>
-          <Plus size={18} style={{ marginRight: '6px' }} /> Add Banner
-        </button>
-      </div>
+            <h1 className="al-title">Manage Banners</h1>
+            <button 
+              className="create-quiz-pill-btn al-btn-primary" 
+              onClick={() => handleOpenModal()}
+              style={{
+                background: "var(--primary)",
+                color: "var(--primary-foreground, #ffffff)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "9px 20px",
+                borderRadius: "100px",
+                border: "none",
+                fontWeight: "600",
+                fontSize: "13.5px",
+                cursor: "pointer",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.15)"
+              }}
+            >
+              <Plus size={16} style={{ color: "var(--primary-foreground, #ffffff)", stroke: "var(--primary-foreground, #ffffff)" }} /> Add Banner
+            </button>
+          </div>
 
       <div className="al-content-card">
         {loading ? (
@@ -257,8 +274,37 @@ export default function AdminBanners() {
               </div>
 
               <div className="al-modal-footer">
-                <button type="button" className="al-btn al-btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="al-btn al-btn-primary">Save Banner</button>
+                <button 
+                  type="button" 
+                  className="al-btn al-btn-secondary" 
+                  onClick={() => setShowModal(false)}
+                  style={{
+                    background: "var(--bg-input, #f3f4f6)",
+                    color: "var(--text-primary)",
+                    border: "1px solid var(--border-color)",
+                    padding: "9px 18px",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    fontWeight: "600"
+                  }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="al-btn al-btn-primary"
+                  style={{
+                    background: "var(--primary)",
+                    color: "var(--primary-foreground, #ffffff)",
+                    border: "none",
+                    padding: "9px 20px",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    fontWeight: "600"
+                  }}
+                >
+                  Save Banner
+                </button>
               </div>
             </form>
           </div>

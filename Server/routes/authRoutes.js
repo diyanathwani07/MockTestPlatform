@@ -1,7 +1,10 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const sendEmail = require("../utils/sendEmail");
+const { sendSMS, normalizeIndianPhone } = require("../utils/sendSMS");
+const otpManager = require("../utils/otpManager");
 
 const {
   registerUser,
@@ -12,8 +15,7 @@ const router = express.Router();
 
 const { authLimiter, passwordRecoveryLimiter } = require("../middleware/rateLimiter");
 
-// store OTP temporarily (for now in memory) with expiry
-// Format: { email: { otp: string, expiresAt: number } }
+// Backward-compatibility legacy in-memory map
 const otpStore = new Map();
 
 // REGISTER
@@ -23,37 +25,56 @@ router.post("/register", authLimiter, registerUser);
 router.post("/login", authLimiter, loginUser);
 
 
-// SEND REGISTER OTP
-router.post("/send-register-otp", async (req, res) => {
+// SEND REGISTER OTP (Rate-limited, supports Email & Indian Phone)
+router.post("/send-register-otp", authLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
+    const rawInput = (req.body.phone || req.body.email || req.body.identifier || "").trim();
 
-    // We can also allow phone, but the current DB uses email/phone interchangeably
-    const user = await User.findOne({ 
-      $or: [
-        { email: email },
-        { phone: email }
-      ]
-    });
-
-    if (user) {
+    if (!rawInput) {
       return res.status(400).json({
-        message: "An account with this email or phone already exists.",
+        message: "Email address or 10-digit mobile number is required.",
       });
     }
 
-    // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes validity
+    const isEmail = rawInput.includes("@");
 
-    // Store OTP with email and expiry
-    otpStore.set(email, { otp, expiresAt });
-    console.log(`[REGISTER] OTP for ${email}: ${otp}`); 
-
-    const isEmail = email.includes("@");
-    
-    // Only try to send email if it's an email address
+    // ==========================================
+    // 1. EMAIL REGISTRATION OTP FLOW
+    // ==========================================
     if (isEmail) {
+      const email = rawInput.toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({
+          message: "Please enter a valid email address.",
+        });
+      }
+
+      // Duplicate check in database
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res.status(400).json({
+          message: "An account with this email already exists.",
+        });
+      }
+
+      // Cooldown & OTP Generation via Secure OTP Manager
+      const otpGen = otpManager.generateAndStoreOtp({
+        purpose: "registration",
+        identifier: email,
+        expiryMinutes: 10,
+      });
+
+      if (!otpGen.success) {
+        return res.status(429).json({
+          message: otpGen.error,
+          remainingCooldown: otpGen.remainingCooldown,
+        });
+      }
+
+      const otp = otpGen.otp;
+      console.log(`[REGISTER EMAIL] OTP for ${email}: ${otp}`);
+
       try {
         const emailPromise = sendEmail({
           email,
@@ -65,9 +86,10 @@ router.post("/send-register-otp", async (req, res) => {
                 <div style="background: #f1f5f9; border-radius: 8px; padding: 20px 8px; margin-bottom: 24px;">
                   <h1 style="color: #6E3FF3; font-size: 32px; letter-spacing: 4px; margin: 0;">${otp}</h1>
                 </div>
+                <p style="color: #94a3b8; font-size: 12px;">This code is valid for <strong>10 minutes</strong>. Do not share it with anyone.</p>
               </div>
             </div>
-          `
+          `,
         });
 
         const timeoutPromise = new Promise((_, reject) =>
@@ -76,16 +98,83 @@ router.post("/send-register-otp", async (req, res) => {
 
         const emailSuccess = await Promise.race([emailPromise, timeoutPromise]);
         if (!emailSuccess) throw new Error("Email service failed");
+
+        return res.json({
+          success: true,
+          type: "email",
+          message: "OTP sent to your email successfully.",
+        });
       } catch (mailError) {
         console.error("Mail Send Failed or Timed Out:", mailError.message);
         return res.status(500).json({
-          message: "Failed to send OTP email. Please ensure backend environment variables are correctly configured.",
+          message: "Failed to send OTP email. Please ensure Brevo configuration is valid.",
         });
       }
     }
-    
-    res.json({
-      message: "OTP sent successfully.",
+
+    // ==========================================
+    // 2. PHONE REGISTRATION OTP FLOW (+91 Indian)
+    // ==========================================
+    const phoneVal = normalizeIndianPhone(rawInput);
+    if (!phoneVal.isValid) {
+      return res.status(400).json({
+        message: phoneVal.error,
+      });
+    }
+
+    const normalizedPhone = phoneVal.normalized;
+
+    // Check for existing user with this phone or synthetic email
+    const existingPhoneUser = await User.findOne({
+      $or: [
+        { phone: normalizedPhone },
+        { email: `${normalizedPhone}@temp.prepmark.com` },
+      ],
+    });
+
+    if (existingPhoneUser) {
+      return res.status(400).json({
+        message: "An account with this mobile number already exists.",
+      });
+    }
+
+    // Cooldown & OTP Generation via Secure OTP Manager (5 minutes for phone)
+    const otpGen = otpManager.generateAndStoreOtp({
+      purpose: "registration",
+      identifier: normalizedPhone,
+      expiryMinutes: 5,
+    });
+
+    if (!otpGen.success) {
+      return res.status(429).json({
+        message: otpGen.error,
+        remainingCooldown: otpGen.remainingCooldown,
+      });
+    }
+
+    const otp = otpGen.otp;
+
+    // Dispatch via SMS service (operates in Mock Mode unless ENABLE_SMS_DISPATCH=true and API key set)
+    const smsResult = await sendSMS({
+      phone: normalizedPhone,
+      otp,
+    });
+
+    if (!smsResult.success) {
+      return res.status(500).json({
+        message: smsResult.error || "Failed to dispatch SMS OTP.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      type: "phone",
+      phone: normalizedPhone,
+      isMock: smsResult.isMock,
+      message: smsResult.isMock
+        ? `[Mock Mode] OTP sent to +91 ${normalizedPhone}`
+        : `OTP sent successfully to +91 ${normalizedPhone}`,
+      devOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
     });
 
   } catch (error) {
@@ -99,9 +188,13 @@ router.post("/send-register-otp", async (req, res) => {
 // FORGOT PASSWORD (SEND OTP)
 router.post("/forgot-password", passwordRecoveryLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
+    const rawInput = (req.body.email || req.body.identifier || "").trim();
 
-    const user = await User.findOne({ email });
+    if (!rawInput) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    const user = await User.findOne({ email: rawInput.toLowerCase() });
 
     if (!user) {
       return res.status(404).json({
@@ -109,19 +202,27 @@ router.post("/forgot-password", passwordRecoveryLimiter, async (req, res) => {
       });
     }
 
-    // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes validity
+    // Generate OTP via OTP Manager
+    const otpGen = otpManager.generateAndStoreOtp({
+      purpose: "password_reset",
+      identifier: user.email.toLowerCase(),
+      expiryMinutes: 10,
+    });
 
-    // Store OTP with email and expiry
-    otpStore.set(email, { otp, expiresAt });
+    if (!otpGen.success) {
+      return res.status(429).json({
+        message: otpGen.error,
+        remainingCooldown: otpGen.remainingCooldown,
+      });
+    }
 
-    console.log(`OTP for ${email}: ${otp}`); // (for testing/debug)
+    const otp = otpGen.otp;
+    console.log(`[PASSWORD RESET] OTP for ${user.email}: ${otp}`);
 
     try {
       // Send OTP email with timeout protection
       const emailPromise = sendEmail({
-        email,
+        email: user.email,
         subject: "PrepMark - Password Reset OTP",
         message: `
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 20px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px;">
@@ -152,19 +253,16 @@ router.post("/forgot-password", passwordRecoveryLimiter, async (req, res) => {
     } catch (mailError) {
       console.warn("Mail Send Failed or Timed Out:", mailError.message);
       
-      const isProduction = process.env.NODE_ENV === "production" || !process.env.NODE_ENV;
-      
+      const isProduction = process.env.NODE_ENV === "production";
       if (isProduction) {
-        // Fail-safe: clear the in-memory OTP record since email delivery failed
-        otpStore.delete(email);
+        otpManager.consumeOtp("password_reset", user.email.toLowerCase());
         return res.status(500).json({
           message: "We couldn't send the reset email right now. Please try again in a few minutes or contact support."
         });
       } else {
-        // Dev mode: preserve generated OTP in store, log to console, and send mock response
-        console.warn(`[DEV ONLY] SMTP Failed. Use OTP from console to test: ${otp}`);
         return res.json({
-          message: "OTP generated. (Development Mode: Check server terminal for OTP)."
+          message: "OTP generated. (Development Mode: Check server terminal for OTP).",
+          devOtp: otp,
         });
       }
     }
@@ -177,36 +275,68 @@ router.post("/forgot-password", passwordRecoveryLimiter, async (req, res) => {
   }
 });
 
-// VERIFY OTP
+// VERIFY OTP (Supports both Registration and Password Reset with attempt limits)
 router.post("/verify-otp", passwordRecoveryLimiter, async (req, res) => {
   try {
-    const { email, otp } = req.body;
+    const rawInput = (req.body.phone || req.body.email || req.body.identifier || "").trim();
+    const { otp, purpose } = req.body;
 
-    const record = otpStore.get(email);
-
-    if (!record) {
+    if (!rawInput || !otp) {
       return res.status(400).json({
-        message: "No OTP request found. Please try again.",
+        message: "Identifier and 6-digit OTP code are required.",
       });
     }
 
-    // Check expiry
-    if (Date.now() > record.expiresAt) {
-      otpStore.delete(email);
+    // Normalize identifier
+    let normalizedId = rawInput.toLowerCase();
+    if (!rawInput.includes("@")) {
+      const phoneVal = normalizeIndianPhone(rawInput);
+      if (phoneVal.isValid) {
+        normalizedId = phoneVal.normalized;
+      }
+    }
+
+    // Determine target purpose (defaults to registration, with fallback to password_reset)
+    let targetPurpose = purpose || "registration";
+    let verifyResult = otpManager.verifyOtp({
+      purpose: targetPurpose,
+      identifier: normalizedId,
+      submittedOtp: otp,
+    });
+
+    // If no explicit purpose was specified and not found under registration, try password_reset
+    if (!verifyResult.success && !purpose) {
+      const fallbackResult = otpManager.verifyOtp({
+        purpose: "password_reset",
+        identifier: normalizedId,
+        submittedOtp: otp,
+      });
+      if (fallbackResult.success) {
+        verifyResult = fallbackResult;
+      }
+    }
+
+    if (!verifyResult.success) {
       return res.status(400).json({
-        message: "OTP expired. Please request a new one.",
+        message: verifyResult.error,
+        remainingAttempts: verifyResult.remainingAttempts,
       });
     }
 
-    if (record.otp !== otp) {
-      return res.status(400).json({
-        message: "Invalid OTP. Please check and try again.",
-      });
+    // Issue tamper-proof short-lived verification token for registration
+    let registrationToken = undefined;
+    if (targetPurpose === "registration") {
+      registrationToken = jwt.sign(
+        { identifier: normalizedId, purpose: "registration" },
+        process.env.JWT_SECRET || "prepmark_jwt_secret_dev",
+        { expiresIn: "15m" }
+      );
     }
 
-    // Don't delete yet — we still need it for reset-password step
     res.json({
+      success: true,
       message: "OTP verified successfully.",
+      registrationToken,
     });
 
   } catch (error) {
@@ -222,22 +352,29 @@ router.post("/reset-password", passwordRecoveryLimiter, async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
 
-    const record = otpStore.get(email);
-
-    if (!record || record.otp !== otp) {
+    if (!email || !otp || !newPassword) {
       return res.status(400).json({
-        message: "Invalid or expired OTP.",
+        message: "Email, OTP, and new password are required.",
       });
     }
 
-    if (Date.now() > record.expiresAt) {
-      otpStore.delete(email);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Verify and consume OTP atomically
+    const verifyResult = otpManager.verifyOtp({
+      purpose: "password_reset",
+      identifier: normalizedEmail,
+      submittedOtp: otp,
+      consumeImmediately: true,
+    });
+
+    if (!verifyResult.success) {
       return res.status(400).json({
-        message: "OTP expired. Please request a new one.",
+        message: verifyResult.error,
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(404).json({
@@ -251,10 +388,8 @@ router.post("/reset-password", passwordRecoveryLimiter, async (req, res) => {
     user.financialSessionVersion = (user.financialSessionVersion || 1) + 1;
     await user.save();
 
-    // OTP used, clear it
-    otpStore.delete(email);
-
     res.json({
+      success: true,
       message: "Password reset successful! You can now log in.",
     });
 

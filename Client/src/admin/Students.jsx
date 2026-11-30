@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   X, User, Clock, Activity, Phone, BarChart2, AlertTriangle, Edit,
   History, UserMinus, UserCheck, Key, Trash2, ArrowLeft, Calendar,
-  Medal, Mail, ExternalLink, ChevronDown, ChevronRight, MoreVertical, FileText, Sparkles,
+  Medal, Mail, ExternalLink, ChevronDown, ChevronRight, MoreVertical, MoreHorizontal, FileText, Sparkles,
   GraduationCap, Upload, Download, CheckCircle, Search, Target, BookOpen, Ticket
 } from 'lucide-react';
 
@@ -539,6 +539,34 @@ function Students() {
     );
   });
 
+  const handleExportCSV = () => {
+    if (!filteredStudents || filteredStudents.length === 0) {
+      alert("No user records available to export.");
+      return;
+    }
+
+    const headers = ["User Name", "Email Address", "Phone Number", "Joining Date", "Status", "AI Plan"];
+    const rows = filteredStudents.map(s => [
+      `"${(s.fullName || s.name || 'Unknown User').replace(/"/g, '""')}"`,
+      `"${(s.email || '').replace(/"/g, '""')}"`,
+      `"${(s.phone || s.mobileNumber || s.phoneNumber || '').replace(/"/g, '""')}"`,
+      `"${s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-') : 'N/A'}"`,
+      `"${(s.status || 'Active').replace(/"/g, '""')}"`,
+      `"${(s.aiPlan?.name || s.aiPlanName || 'Standard').replace(/"/g, '""')}"`
+    ]);
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `PrepMark_Users_${viewTab}_${new Date().toISOString().split("T")[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="admin-layout" style={{ display: "flex", minHeight: "100vh", width: "100%" }}>
       <AdminSidebar />
@@ -962,6 +990,27 @@ function Students() {
                   </div>
 
                   <button 
+                    onClick={handleExportCSV}
+                    className="create-quiz-pill-btn"
+                    style={{
+                      whiteSpace: 'nowrap',
+                      padding: '8px 16px',
+                      fontSize: '12.5px',
+                      minHeight: '36px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: 'var(--bg-card)',
+                      border: '1.5px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer'
+                    }}
+                    title="Export users list to CSV"
+                  >
+                    <Download size={14} /> Export
+                  </button>
+
+                  <button 
                     onClick={() => { setIsAddModalOpen(true); setAddMode('manual'); }}
                     className="create-quiz-pill-btn"
                     style={{
@@ -1130,9 +1179,8 @@ function Students() {
                                 onClick={() => openActionsDrawer(s, 'menu')}
                                 className="action-dots-btn"
                                 title="Manage Actions"
-                                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '6px', color: 'var(--text-secondary)' }}
                               >
-                                •••
+                                <MoreHorizontal size={15} />
                               </button>
                             )}
                           </td>

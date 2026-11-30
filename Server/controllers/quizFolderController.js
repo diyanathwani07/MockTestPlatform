@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const QuizFolder = require("../models/QuizFolder");
 const Quiz = require("../models/Quiz");
+const Section = require("../models/Section");
 const Result = require("../models/Result");
 const quizService = require("../services/quizService");
 
@@ -80,6 +81,10 @@ exports.getFolderExplorer = async (req, res) => {
             select: "_id title ancestors",
             populate: { path: "ancestors", select: "_id title" }
           })
+          .populate({
+            path: "sections.sectionId",
+            select: "questions subsections title"
+          })
           .select("title subject duration marksPerQuestion status published totalMarks isPaid price sortOrder questions sections createdAt updatedAt thumbnail folderId")
           .sort({ sortOrder: 1, title: 1 })
           .skip(skip)
@@ -103,13 +108,38 @@ exports.getFolderExplorer = async (req, res) => {
         };
       });
 
+      // Batch fetch sections to guarantee accurate question counts across modular sections
+      const globalSectionIds = [];
+      globalQuizzes.forEach(q => {
+        (q.sections || []).forEach(ref => {
+          const sId = ref.sectionId || ref._id || ref;
+          if (sId && mongoose.Types.ObjectId.isValid(sId)) globalSectionIds.push(sId);
+        });
+      });
+
+      const globalSectionDocs = globalSectionIds.length > 0
+        ? await Section.find({ _id: { $in: globalSectionIds } }).select("questions subsections").lean()
+        : [];
+
+      const globalSectionCountMap = new Map();
+      globalSectionDocs.forEach(sec => {
+        let count = Array.isArray(sec.questions) ? sec.questions.length : 0;
+        if (sec.subsections) {
+          count += (sec.subsections.easy?.length || 0) + (sec.subsections.medium?.length || 0) + (sec.subsections.hard?.length || 0);
+        }
+        globalSectionCountMap.set(sec._id.toString(), count);
+      });
+
       const enrichedGlobalQuizzes = globalQuizzes.map(q => {
-        let qCount = 0;
-        if (Array.isArray(q.questions) && q.questions.length > 0) {
-          qCount = q.questions.length;
-        } else if (Array.isArray(q.sections)) {
+        let qCount = Array.isArray(q.questions) ? q.questions.length : 0;
+        if (Array.isArray(q.sections)) {
           q.sections.forEach(sec => {
-            if (Array.isArray(sec.questions)) qCount += sec.questions.length;
+            if (Array.isArray(sec.questions)) {
+              qCount += sec.questions.length;
+            } else {
+              const sId = (sec.sectionId || sec._id || sec || "").toString();
+              qCount += globalSectionCountMap.get(sId) || 0;
+            }
           });
         }
 
@@ -213,14 +243,39 @@ exports.getFolderExplorer = async (req, res) => {
       .sort({ sortOrder: 1, createdAt: -1 })
       .lean();
 
-    // Format quiz response with question count
+    // Batch fetch sections to guarantee accurate question counts across modular sections
+    const sectionIds = [];
+    quizzes.forEach(q => {
+      (q.sections || []).forEach(ref => {
+        const sId = ref.sectionId || ref._id || ref;
+        if (sId && mongoose.Types.ObjectId.isValid(sId)) sectionIds.push(sId);
+      });
+    });
+
+    const sectionDocs = sectionIds.length > 0
+      ? await Section.find({ _id: { $in: sectionIds } }).select("questions subsections").lean()
+      : [];
+
+    const sectionCountMap = new Map();
+    sectionDocs.forEach(sec => {
+      let count = Array.isArray(sec.questions) ? sec.questions.length : 0;
+      if (sec.subsections) {
+        count += (sec.subsections.easy?.length || 0) + (sec.subsections.medium?.length || 0) + (sec.subsections.hard?.length || 0);
+      }
+      sectionCountMap.set(sec._id.toString(), count);
+    });
+
+    // Format quiz response with accurate question counts
     const enrichedQuizzes = quizzes.map(q => {
-      let qCount = 0;
-      if (Array.isArray(q.questions) && q.questions.length > 0) {
-        qCount = q.questions.length;
-      } else if (Array.isArray(q.sections)) {
+      let qCount = Array.isArray(q.questions) ? q.questions.length : 0;
+      if (Array.isArray(q.sections)) {
         q.sections.forEach(sec => {
-          if (Array.isArray(sec.questions)) qCount += sec.questions.length;
+          if (Array.isArray(sec.questions)) {
+            qCount += sec.questions.length;
+          } else {
+            const sId = (sec.sectionId || sec._id || sec || "").toString();
+            qCount += sectionCountMap.get(sId) || 0;
+          }
         });
       }
       return {

@@ -2,24 +2,60 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const logAction = require("../utils/logger");
+const { normalizeIndianPhone } = require("../utils/sendSMS");
+const otpManager = require("../utils/otpManager");
 
 // Register User
 const registerUser = async (req, res) => {
   try {
     const {
-  fullName,
-  email,
-  phone,
-  password,
-  district,
-  state,
-  role,
-  adminSecretKey,
-  gender,
-  dateOfBirth,
-} = req.body;
+      fullName,
+      email,
+      phone,
+      password,
+      district,
+      state,
+      role,
+      adminSecretKey,
+      gender,
+      dateOfBirth,
+    } = req.body;
 
-    const userExists = await User.findOne({ email });
+    // Normalize phone and email
+    let normalizedPhone = "";
+    if (phone) {
+      const phoneValidation = normalizeIndianPhone(phone);
+      if (phoneValidation.isValid) {
+        normalizedPhone = phoneValidation.normalized;
+      } else {
+        normalizedPhone = phone.trim();
+      }
+    }
+
+    let finalEmail = (email || "").trim().toLowerCase();
+    // If no email provided or placeholder, use collision-resistant synthetic email
+    if (!finalEmail || !finalEmail.includes("@")) {
+      if (normalizedPhone) {
+        finalEmail = `${normalizedPhone}@temp.prepmark.com`;
+      }
+    }
+
+    if (!finalEmail && !normalizedPhone) {
+      return res.status(400).json({
+        success: false,
+        message: "Email or mobile number is required.",
+      });
+    }
+
+    // Build duplicate account query
+    const duplicateQuery = [];
+    if (finalEmail) duplicateQuery.push({ email: finalEmail });
+    if (normalizedPhone) {
+      duplicateQuery.push({ phone: normalizedPhone });
+      duplicateQuery.push({ email: `${normalizedPhone}@temp.prepmark.com` });
+    }
+
+    const userExists = await User.findOne({ $or: duplicateQuery });
 
     // Check existing user
     if (userExists) {
@@ -31,7 +67,41 @@ const registerUser = async (req, res) => {
       }
       return res.status(400).json({
         success: false,
-        message: "User already exists",
+        message: normalizedPhone && userExists.phone === normalizedPhone
+          ? "An account with this mobile number already exists."
+          : "User already exists with this email address.",
+      });
+    }
+
+    // Verify OTP Authorization before account creation
+    const { registrationToken } = req.body;
+    let isAuthorized = false;
+
+    // Check 1: In-memory OTP verified state
+    if (normalizedPhone && otpManager.isVerified("registration", normalizedPhone)) {
+      isAuthorized = true;
+    } else if (finalEmail && otpManager.isVerified("registration", finalEmail)) {
+      isAuthorized = true;
+    }
+
+    // Check 2: Signed registration verification token (stateless fallback)
+    if (!isAuthorized && registrationToken) {
+      try {
+        const decoded = jwt.verify(registrationToken, process.env.JWT_SECRET || "prepmark_jwt_secret_dev");
+        if (
+          decoded &&
+          decoded.purpose === "registration" &&
+          (decoded.identifier === normalizedPhone || decoded.identifier === finalEmail)
+        ) {
+          isAuthorized = true;
+        }
+      } catch (_) {}
+    }
+
+    if (!isAuthorized) {
+      return res.status(403).json({
+        success: false,
+        message: "Account creation requires prior OTP verification. Please request and verify an OTP first.",
       });
     }
 
@@ -53,9 +123,9 @@ const registerUser = async (req, res) => {
 
     // Create user
     const user = await User.create({
-      fullName,
-      email,
-      phone,
+      fullName: fullName || (normalizedPhone ? `Student ${normalizedPhone.slice(-4)}` : "Student"),
+      email: finalEmail,
+      phone: normalizedPhone,
       password: hashedPassword,
       district,
       state,
@@ -64,6 +134,10 @@ const registerUser = async (req, res) => {
       role: finalRole,
     });
 
+    // Invalidate OTP verification state upon successful account creation
+    if (normalizedPhone) otpManager.consumeOtp("registration", normalizedPhone);
+    if (finalEmail) otpManager.consumeOtp("registration", finalEmail);
+
     res.status(201).json({
       success: true,
       message: "Registration Successful",
@@ -71,6 +145,7 @@ const registerUser = async (req, res) => {
         id: user._id,
         fullName: user.fullName,
         email: user.email,
+        phone: user.phone,
         district: user.district,
         state: user.state,
         role: user.role,
@@ -88,15 +163,38 @@ const registerUser = async (req, res) => {
 
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const rawIdentifier = (req.body.email || req.body.phone || req.body.identifier || "").trim();
+    const { password } = req.body;
 
-    // Find user
-    const user = await User.findOne({ email });
+    if (!rawIdentifier || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email or phone number, and password are required.",
+      });
+    }
+
+    // Build multi-channel login lookup (Email or Mobile Number)
+    const lookupConditions = [];
+    if (rawIdentifier.includes("@")) {
+      lookupConditions.push({ email: rawIdentifier.toLowerCase() });
+    } else {
+      const phoneValidation = normalizeIndianPhone(rawIdentifier);
+      if (phoneValidation.isValid) {
+        lookupConditions.push({ phone: phoneValidation.normalized });
+        lookupConditions.push({ email: `${phoneValidation.normalized}@temp.prepmark.com` });
+      } else {
+        lookupConditions.push({ phone: rawIdentifier });
+        lookupConditions.push({ email: rawIdentifier.toLowerCase() });
+      }
+    }
+
+    // Find user across email and phone
+    const user = await User.findOne({ $or: lookupConditions });
 
     if (!user || user.isDeleted) {
       return res.status(400).json({
         success: false,
-        message: "Invalid Email or Password",
+        message: "Invalid Email, Phone Number, or Password.",
       });
     }
 
@@ -109,7 +207,7 @@ const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({
         success: false,
-        message: "Invalid Email or Password",
+        message: "Invalid Email, Phone Number, or Password.",
       });
     }
 

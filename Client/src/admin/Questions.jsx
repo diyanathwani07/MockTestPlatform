@@ -16,7 +16,7 @@ const getSubjectMeta = (subjectName) => {
   if (name.includes("polity") || name.includes("civics") || name.includes("law")) return { emoji: "🏛️", color: "#E0F2FE", textColor: "#0284C7" };
   if (name.includes("geography") || name.includes("environment") || name.includes("earth")) return { emoji: "🌍", color: "#DCFCE7", textColor: "#22C55E" };
   if (name.includes("economy") || name.includes("business") || name.includes("finance")) return { emoji: "📈", color: "#FEF3C7", textColor: "#D97706" };
-  if (name.includes("science") || name.includes("physics") || name.includes("chemistry") || name.includes("biology") || name.includes("tech")) return { emoji: "🔬", color: "#F3E8FF", textColor: "#A855F7" };
+  if (name.includes("scienceorganis") || name.includes("physics") || name.includes("chemistry") || name.includes("biology") || name.includes("tech")) return { emoji: "🔬", color: "#F3E8FF", textColor: "#A855F7" };
   if (name.includes("current") || name.includes("general") || name.includes("gk") || name.includes("news")) return { emoji: "📰", color: "#FFEDD5", textColor: "#F97316" };
   if (name.includes("math") || name.includes("quantitative") || name.includes("aptitude") || name.includes("numerical")) return { emoji: "🔢", color: "#E0F2FE", textColor: "#3B82F6" };
   if (name.includes("english") || name.includes("hindi") || name.includes("language") || name.includes("verbal")) return { emoji: "📝", color: "#ECEFEE", textColor: "#4B5563" };
@@ -28,7 +28,7 @@ const formatDate = (dateString) => {
   if (!dateString) return "Not Published";
   const d = new Date(dateString);
   if (isNaN(d.getTime())) return "Not Published";
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
@@ -48,7 +48,7 @@ const splitBilingualText = (text) => {
     const hindiStartIndex = match.index;
     let englishPart = text.slice(0, hindiStartIndex).trim();
     let hindiPart = text.slice(hindiStartIndex).trim();
-    
+
     // Clean up parenthesis wrapper if present
     if (englishPart.endsWith("(")) {
       englishPart = englishPart.slice(0, -1).trim();
@@ -59,7 +59,7 @@ const splitBilingualText = (text) => {
     if (hindiPart.startsWith("(")) {
       hindiPart = hindiPart.slice(1).trim();
     }
-    
+
     if (englishPart && hindiPart) {
       return [englishPart, hindiPart];
     }
@@ -299,7 +299,7 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
     if (isGlobalEdit) {
       const engText = q.questionEnglish || '';
       const hinText = q.questionHindi || '';
-      
+
       if (!hinText) {
         const parts = splitBilingualText(engText);
         if (parts.length > 1) {
@@ -313,14 +313,14 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
         setEditEnglish(engText);
         setEditHindi(hinText);
       }
-      
+
       setEditOptions(options.map(opt => opt.text || opt));
-      
+
       // Split explanation text and join with double newline for clean editing
       const expText = q.explanation || '';
       const expParts = splitBilingualText(expText);
       setEditExplanation(expParts.join("\n\n"));
-      
+
       setPendingCorrect(null);
       setHasChanges(false);
     } else {
@@ -332,7 +332,7 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
   const checkChanges = (newEng, newHin, newOpts, newCorrect, newExp) => {
     const origOpts = options.map(opt => opt.text || opt);
     const currentExp = newExp !== undefined ? newExp : editExplanation;
-    const changed = 
+    const changed =
       newEng !== (q.questionEnglish || '') ||
       newHin !== (q.questionHindi || '') ||
       JSON.stringify(newOpts) !== JSON.stringify(origOpts) ||
@@ -366,16 +366,16 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
   const displayCorrect = pendingCorrect || correct;
 
   const inputStyle = {
-    width: '100%', 
+    width: '100%',
     background: 'transparent',
-    border: 'none', 
-    borderBottom: '1.5px dashed var(--border-color)', 
+    border: 'none',
+    borderBottom: '1.5px dashed var(--border-color)',
     borderRadius: '0px',
-    padding: '8px 0', 
-    color: 'var(--text-primary, #fff)', 
+    padding: '8px 0',
+    color: 'var(--text-primary, #fff)',
     fontSize: '14.5px',
-    outline: 'none', 
-    resize: 'vertical', 
+    outline: 'none',
+    resize: 'vertical',
     fontFamily: 'inherit',
     lineHeight: '1.5'
   };
@@ -442,12 +442,12 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
         {(isGlobalEdit ? editOptions : options.map(opt => opt.text || opt)).map((optText, oIdx) => {
           const letter = optionLabel(oIdx);
           const rawOptText = isGlobalEdit ? optText : (options[oIdx]?.text || options[oIdx]);
-          const isCorrect = 
-            String(displayCorrect).trim().toUpperCase() === letter || 
+          const isCorrect =
+            String(displayCorrect).trim().toUpperCase() === letter ||
             String(displayCorrect).trim() === String(rawOptText).trim() ||
             String(displayCorrect).trim().toLowerCase() === `option ${oIdx + 1}`;
           const isPending = pendingCorrect && String(pendingCorrect).trim() === String(rawOptText).trim();
-            
+
           return (
             <div
               key={oIdx}
@@ -491,7 +491,7 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
         </div>
       ) : q.explanation ? (
         <>
-          <button 
+          <button
             type="button"
             className="qb-btn-exp"
             onClick={() => setShowExp(!showExp)}
@@ -514,21 +514,21 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
             {showExp ? 'Hide Explanation ▲' : 'Show Explanation ▼'}
           </button>
           {showExp && (
-            <div style={{ 
-              marginTop: '10px', 
-              padding: '12px 16px', 
-              background: 'var(--bg-input, rgba(0, 0, 0, 0.03))', 
-              borderRadius: '8px', 
+            <div style={{
+              marginTop: '10px',
+              padding: '12px 16px',
+              background: 'var(--bg-input, rgba(0, 0, 0, 0.03))',
+              borderRadius: '8px',
               borderLeft: '4px solid var(--primary)',
               borderTop: '1px solid var(--border-color)',
               borderRight: '1px solid var(--border-color)',
               borderBottom: '1px solid var(--border-color)'
             }}>
-              <strong style={{ 
-                fontSize: '11.5px', 
-                color: 'var(--primary)', 
-                display: 'block', 
-                marginBottom: '6px', 
+              <strong style={{
+                fontSize: '11.5px',
+                color: 'var(--primary)',
+                display: 'block',
+                marginBottom: '6px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px',
                 fontWeight: '800'
@@ -539,10 +539,10 @@ function QuestionCard({ q, idx, globalNo, onUpdateQuestion, isGlobalEdit }) {
                   return parts.map((part, pIdx) => {
                     const isHindi = /[\u0900-\u097F]/.test(part);
                     return (
-                      <p 
-                        key={pIdx} 
-                        style={{ 
-                          margin: 0, 
+                      <p
+                        key={pIdx}
+                        style={{
+                          margin: 0,
                           marginTop: pIdx > 0 ? '8px' : 0,
                           fontSize: isHindi ? '13.5px' : '13px',
                           color: isHindi ? 'var(--text-secondary)' : 'var(--text-primary)',
@@ -624,19 +624,19 @@ function Questions() {
         setLoading(true);
         const token = localStorage.getItem("token");
         const headers = { Authorization: `Bearer ${token}` };
-        
-        const endpoint = quizType === "exams" 
-          ? `${import.meta.env.VITE_API_URL}/api/quizzes` 
+
+        const endpoint = quizType === "exams"
+          ? `${import.meta.env.VITE_API_URL}/api/quizzes`
           : `${import.meta.env.VITE_API_URL}/api/practice`;
-          
+
         const res = await axios.get(endpoint, { headers });
         const grouped = {};
 
         for (const quiz of res.data) {
-          const bookKey = quizType === "practice" 
-            ? quiz.title 
+          const bookKey = quizType === "practice"
+            ? quiz.title
             : ((quiz.examName && quiz.examName.trim()) ? quiz.examName.trim() : "General Quizzes");
-            
+
           if (!grouped[bookKey]) {
             grouped[bookKey] = {
               id: bookKey, title: bookKey,
@@ -699,12 +699,12 @@ function Questions() {
       setLoadingDeleted(true);
       const token = localStorage.getItem("token");
       const headers = { Authorization: `Bearer ${token}` };
-      
+
       const [secRes, qRes] = await Promise.all([
         axios.get(`${import.meta.env.VITE_API_URL}/api/sections?deleted=true`, { headers }),
         axios.get(`${import.meta.env.VITE_API_URL}/api/questions?deleted=true`, { headers })
       ]);
-      
+
       setDeletedSections(secRes.data);
       setDeletedQuestions(qRes.data);
     } catch (err) {
@@ -787,13 +787,13 @@ function Questions() {
     try {
       const token = localStorage.getItem("token");
       const headers = { Authorization: `Bearer ${token}` };
-      const endpoint = quizType === "exams" 
-        ? `${import.meta.env.VITE_API_URL}/api/quizzes/${subject.quizId}` 
+      const endpoint = quizType === "exams"
+        ? `${import.meta.env.VITE_API_URL}/api/quizzes/${subject.quizId}`
         : `${import.meta.env.VITE_API_URL}/api/practice/${subject.quizId}`;
-        
+
       const res = await axios.get(endpoint, { headers });
       const quiz = res.data;
-      
+
       let quizQuestions = [];
       if (quiz.sections && quiz.sections.length > 0) {
         for (const sectionRef of quiz.sections) {
@@ -817,7 +817,7 @@ function Questions() {
       }
 
       const updatedSubject = { ...subject, questions: quizQuestions };
-      
+
       setBooks(prevBooks => prevBooks.map(b => {
         if (b.id === selectedBook.id) {
           return {
@@ -886,13 +886,13 @@ function Questions() {
   // Filtered questions by search
   const filteredQuestions = selectedSubject
     ? selectedSubject.questions.filter((q) => {
-        const s = searchQuery.toLowerCase();
-        return (
-          !s ||
-          (q.questionEnglish || "").toLowerCase().includes(s) ||
-          (q.questionHindi || "").toLowerCase().includes(s)
-        );
-      })
+      const s = searchQuery.toLowerCase();
+      return (
+        !s ||
+        (q.questionEnglish || "").toLowerCase().includes(s) ||
+        (q.questionHindi || "").toLowerCase().includes(s)
+      );
+    })
     : [];
 
   const totalPages = Math.ceil(filteredQuestions.length / questionsPerPage);
@@ -901,7 +901,7 @@ function Questions() {
     currentPage * questionsPerPage
   );
 
-  const filteredBooks = books.filter(book => 
+  const filteredBooks = books.filter(book =>
     book.title?.toLowerCase().includes(collectionSearchTerm.toLowerCase()) ||
     (book.description || "").toLowerCase().includes(collectionSearchTerm.toLowerCase())
   );
@@ -915,7 +915,7 @@ function Questions() {
           {viewMode === "quizzes" && !selectedBook && (
             /* ── NEW PREMIUM TOP AREA FOR MOBILE/DESKTOP ── */
             <div className="qb-new-toggles-container" style={{ display: "flex", flexDirection: "column", gap: "16px", marginBottom: "24px", width: "100%" }}>
-              
+
               {/* Select a Quiz & Info (Rendered at the top) */}
               <div style={{ textAlign: "left", padding: "4px 0", width: "100%" }}>
                 <h2 style={{ fontSize: "22px", fontWeight: "800", color: "var(--text-primary)", margin: "0 0 4px 0", textAlign: "left" }}>Select a Quiz</h2>
@@ -924,12 +924,12 @@ function Questions() {
 
               {/* Flex Row Container for Switchers */}
               <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center", width: "100%" }}>
-                
+
                 {isMobile ? (
                   <>
                     {/* MOBILE: 3D Flip Tab Switcher 1 (Exams / Practice) */}
-                    <div 
-                      className="qb-flip-container" 
+                    <div
+                      className="qb-flip-container"
                       onClick={() => setQuizType(quizType === "exams" ? "practice" : "exams")}
                       style={{ flex: "1" }}
                     >
@@ -950,8 +950,8 @@ function Questions() {
                     </div>
 
                     {/* MOBILE: 3D Flip Tab Switcher 2 (Active / Recycle Bin) */}
-                    <div 
-                      className="qb-flip-container" 
+                    <div
+                      className="qb-flip-container"
                       onClick={() => setIsRecycleBin(!isRecycleBin)}
                       style={{ flex: "1" }}
                     >
@@ -961,7 +961,7 @@ function Questions() {
                             <CheckSquare size={14} />
                             <span style={{ fontSize: "12px" }}>Active</span>
                           </div>
-                          <span style={{ fontSize: "10px", backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 5px", borderRadius: "20px" }}>
+                          <span style={{ fontSize: "10px", backgroundColor: "rgba(128,128,128,0.25)", padding: "1px 6px", borderRadius: "20px" }}>
                             {books.length}
                           </span>
                         </div>
@@ -970,7 +970,7 @@ function Questions() {
                             <Trash2 size={14} />
                             <span style={{ fontSize: "12px" }}>Recycled</span>
                           </div>
-                          <span style={{ fontSize: "10px", backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 5px", borderRadius: "20px" }}>
+                          <span style={{ fontSize: "10px", backgroundColor: "rgba(128,128,128,0.25)", padding: "1px 6px", borderRadius: "20px" }}>
                             {deletedSections.length + deletedQuestions.length}
                           </span>
                         </div>
@@ -978,16 +978,16 @@ function Questions() {
                     </div>
 
                     {/* Search Input collections - MOBILE */}
-                    <div className="practice-search-pill" style={{ 
-                      display: "flex", alignItems: "center", gap: "8px", 
-                      backgroundColor: "var(--bg-card, #1E1B2E)", border: "1.5px solid var(--border-color)", 
+                    <div className="practice-search-pill" style={{
+                      display: "flex", alignItems: "center", gap: "8px",
+                      backgroundColor: "var(--bg-card, #1E1B2E)", border: "1.5px solid var(--border-color)",
                       borderRadius: "100px", padding: "10px 16px",
                       width: "100%", boxSizing: "border-box", marginTop: "8px"
                     }}>
                       <Search size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
-                      <input 
-                        type="text" 
-                        placeholder="Search collections..." 
+                      <input
+                        type="text"
+                        placeholder="Search collections..."
                         value={collectionSearchTerm}
                         onChange={(e) => setCollectionSearchTerm(e.target.value)}
                       />
@@ -1014,7 +1014,7 @@ function Questions() {
                           transition: "all 0.2s",
                           whiteSpace: "nowrap",
                           backgroundColor: quizType === "exams" ? "var(--primary)" : "var(--bg-card, #1E1B2E)",
-                          color: quizType === "exams"  ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
+                          color: quizType === "exams" ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
                           boxShadow: quizType === "exams" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none"
                         }}
                       >
@@ -1038,7 +1038,7 @@ function Questions() {
                           transition: "all 0.2s",
                           whiteSpace: "nowrap",
                           backgroundColor: quizType === "practice" ? "var(--primary)" : "var(--bg-card, #1E1B2E)",
-                          color: quizType === "practice"  ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
+                          color: quizType === "practice" ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
                           boxShadow: quizType === "practice" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none"
                         }}
                       >
@@ -1064,7 +1064,7 @@ function Questions() {
                           fontWeight: "600",
                           whiteSpace: "nowrap",
                           backgroundColor: !isRecycleBin ? "var(--primary)" : "var(--bg-card, #1E1B2E)",
-                          color: !isRecycleBin  ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
+                          color: !isRecycleBin ? 'var(--primary-foreground, #ffffff)' : "var(--text-primary)",
                           boxShadow: !isRecycleBin ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none"
                         }}
                       >
@@ -1072,12 +1072,12 @@ function Questions() {
                           <CheckSquare size={14} />
                           <span>Active</span>
                         </div>
-                        <span style={{ 
-                          fontSize: "10.5px", 
-                          backgroundColor: !isRecycleBin ? "rgba(255,255,255,0.25)" : "var(--border-color)", 
-                          color: !isRecycleBin  ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)", 
-                          padding: "2px 6px", 
-                          borderRadius: "20px" 
+                        <span style={{
+                          fontSize: "10.5px",
+                          backgroundColor: !isRecycleBin ? "rgba(255,255,255,0.25)" : "var(--border-color)",
+                          color: !isRecycleBin ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)",
+                          padding: "2px 6px",
+                          borderRadius: "20px"
                         }}>
                           {books.length}
                         </span>
@@ -1098,7 +1098,7 @@ function Questions() {
                           fontWeight: "600",
                           whiteSpace: "nowrap",
                           backgroundColor: isRecycleBin ? "var(--red, #EF4444)" : "var(--bg-card, #1E1B2E)",
-                          color: isRecycleBin  ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)",
+                          color: isRecycleBin ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)",
                           boxShadow: isRecycleBin ? "0 2px 8px rgba(239, 68, 68, 0.2)" : "none"
                         }}
                       >
@@ -1106,12 +1106,12 @@ function Questions() {
                           <Trash2 size={14} />
                           <span>Recycle Bin</span>
                         </div>
-                        <span style={{ 
-                          fontSize: "10.5px", 
-                          backgroundColor: isRecycleBin ? "rgba(255,255,255,0.25)" : "var(--border-color)", 
-                          color: isRecycleBin  ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)", 
-                          padding: "2px 6px", 
-                          borderRadius: "20px" 
+                        <span style={{
+                          fontSize: "10.5px",
+                          backgroundColor: isRecycleBin ? "rgba(255,255,255,0.25)" : "var(--border-color)",
+                          color: isRecycleBin ? "var(--primary-foreground, #ffffff)" : "var(--text-primary)",
+                          padding: "2px 6px",
+                          borderRadius: "20px"
                         }}>
                           {deletedSections.length + deletedQuestions.length}
                         </span>
@@ -1119,16 +1119,16 @@ function Questions() {
                     </div>
 
                     {/* Search Input collections - DESKTOP (aligned to right on same row) */}
-                    <div className="practice-search-pill" style={{ 
-                      display: "flex", alignItems: "center", gap: "8px", 
-                      backgroundColor: "var(--bg-card, #1E1B2E)", border: "1.5px solid var(--border-color)", 
+                    <div className="practice-search-pill" style={{
+                      display: "flex", alignItems: "center", gap: "8px",
+                      backgroundColor: "var(--bg-card, #1E1B2E)", border: "1.5px solid var(--border-color)",
                       borderRadius: "100px", padding: "10px 16px",
                       width: "300px", boxSizing: "border-box", marginLeft: "auto", flexShrink: 0
                     }}>
                       <Search size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
-                      <input 
-                        type="text" 
-                        placeholder="Search collections..." 
+                      <input
+                        type="text"
+                        placeholder="Search collections..."
                         value={collectionSearchTerm}
                         onChange={(e) => setCollectionSearchTerm(e.target.value)}
                       />
@@ -1200,12 +1200,12 @@ function Questions() {
                 <div className="qb-quizzes-view">
                   <div className="practice-grid">
                     {filteredBooks.map((book, index) => {
-                      const dateText = book.status === "Published" 
-                        ? `Published on ${new Date(book.publishedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` 
+                      const dateText = book.status === "Published"
+                        ? `Published on ${new Date(book.publishedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
                         : "Draft (Not Published)";
-                      
+
                       const dotColor = book.status === "Published" ? "#16A34A" : "#6B7280";
-                      const folderColor = index % 2 === 0 ? "var(--primary)" : "#22C55E";
+                      const folderColor = index % 3 === 0 ? "#6366F1" : index % 3 === 1 ? "#3B82F6" : "#22C55E";
 
                       return (
                         <div
@@ -1227,13 +1227,13 @@ function Questions() {
                         >
                           {/* Card Header Tag Row */}
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <div style={{ 
-                              display: "flex", 
-                              alignItems: "center", 
-                              gap: "6px", 
-                              backgroundColor: book.status === "Published" ? "rgba(22, 163, 74, 0.12)" : "rgba(107, 114, 128, 0.12)", 
-                              color: book.status === "Published" ? "#22C55E" : "#9CA3AF", 
-                              padding: "4px 10px", 
+                            <div style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              backgroundColor: book.status === "Published" ? "rgba(22, 163, 74, 0.12)" : "rgba(107, 114, 128, 0.12)",
+                              color: book.status === "Published" ? "#22C55E" : "#9CA3AF",
+                              padding: "4px 10px",
                               borderRadius: "20px",
                               fontSize: "11px",
                               fontWeight: "700"
@@ -1241,13 +1241,13 @@ function Questions() {
                               <span style={{ display: "inline-block", width: "6px", height: "6px", borderRadius: "50%", backgroundColor: dotColor }}></span>
                               {book.status === "Published" ? "Published" : "Draft"}
                             </div>
-                            <div style={{ 
-                              fontSize: "9.5px", 
-                              fontWeight: "700", 
-                              textTransform: "uppercase", 
-                              color: "var(--primary)", 
-                              backgroundColor: "var(--bg-input, rgba(0, 0, 0, 0.05))", 
-                              padding: "4px 8px", 
+                            <div style={{
+                              fontSize: "9.5px",
+                              fontWeight: "700",
+                              textTransform: "uppercase",
+                              color: "var(--primary)",
+                              backgroundColor: "var(--bg-input, rgba(0, 0, 0, 0.05))",
+                              padding: "4px 8px",
                               borderRadius: "6px",
                               border: "1px solid var(--border-color)",
                               letterSpacing: "0.05em"
@@ -1259,20 +1259,20 @@ function Questions() {
                           {/* Card Center: Folder + Title Info Layout */}
                           <div style={{ display: "flex", gap: "24px", alignItems: "center" }}>
                             {/* Left Side: Folder Icon Container */}
-                            <div style={{ 
-                              width: "68px", 
-                              height: "68px", 
-                              borderRadius: "12px", 
-                              backgroundColor: "rgba(255, 255, 255, 0.02)", 
-                              display: "flex", 
-                              alignItems: "center", 
+                            <div style={{
+                              width: "68px",
+                              height: "68px",
+                              borderRadius: "12px",
+                              backgroundColor: "rgba(255, 255, 255, 0.02)",
+                              display: "flex",
+                              alignItems: "center",
                               justifyContent: "center",
                               border: "1px solid var(--border-color)",
                               flexShrink: 0
                             }}>
-                              <Folder 
-                                color={folderColor} 
-                                size={0.75} 
+                              <Folder
+                                color={folderColor}
+                                size={0.75}
                                 open={openingBookId === book.id}
                                 items={[
                                   <div key={1} style={{ padding: '1px', fontSize: '8px', color: '#1e293b', fontWeight: '800' }}>📄 Quiz</div>,
@@ -1291,13 +1291,13 @@ function Questions() {
                           </div>
 
                           {/* Card Footer: Metadata divider row */}
-                          <div style={{ 
-                            display: "flex", 
-                            alignItems: "center", 
-                            gap: "8px", 
-                            fontSize: "12px", 
-                            color: "var(--text-secondary)", 
-                            borderTop: "1px dashed var(--border-color)", 
+                          <div style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            fontSize: "12px",
+                            color: "var(--text-secondary)",
+                            borderTop: "1px dashed var(--border-color)",
                             paddingTop: "10px",
                             marginTop: "4px"
                           }}>
@@ -1352,9 +1352,9 @@ function Questions() {
                                 <h5 style={{ margin: 0 }}>{sub.subjectName}</h5>
                                 <p style={{ margin: 0, fontSize: "12.5px" }}>{sub.questionsCount} Questions</p>
                                 {sub.publishedDate && (
-                                   <span style={{ fontSize: "11px", color: "var(--text-muted)", opacity: 0.8, marginTop: "2px" }}>
-                                     Published on {new Date(sub.publishedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                   </span>
+                                  <span style={{ fontSize: "11px", color: "var(--text-muted)", opacity: 0.8, marginTop: "2px" }}>
+                                    Published on {new Date(sub.publishedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                  </span>
                                 )}
                               </div>
                               <ChevronRight size={18} style={{ color: "var(--text-muted)" }} />
@@ -1422,9 +1422,9 @@ function Questions() {
                         )}
                       </div>
                     </div>
-                    
+
                     <div className="qb-right-searchbar">
-                      <div className="qb-search-pill" style={{ 
+                      <div className="qb-search-pill" style={{
                         display: "flex", alignItems: "center", gap: "10px",
                         backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-color)",
                         borderRadius: "100px", padding: "8px 16px",
@@ -1432,8 +1432,8 @@ function Questions() {
                         maxWidth: "280px", width: "100%",
                       }}>
                         <Search size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
-                        <input 
-                          placeholder="Search questions..." 
+                        <input
+                          placeholder="Search questions..."
                           value={searchQuery}
                           onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                           style={{ border: "none", background: "transparent", outline: "none", width: "100%", fontSize: "13px", color: "var(--text-primary)", fontWeight: "500" }}

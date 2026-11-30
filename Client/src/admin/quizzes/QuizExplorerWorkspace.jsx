@@ -51,6 +51,7 @@ export default function QuizExplorerWorkspace({
   const [recycleBinOpen, setRecycleBinOpen] = useState(false);
   const [moveModal, setMoveModal] = useState({ isOpen: false, itemIds: [], itemType: "quiz" });
   const [toast, setToast] = useState(null); // { text, type: "success" | "error" }
+  const [isDraggingOverEmpty, setIsDraggingOverEmpty] = useState(false);
 
   const showToast = (text, type = "success") => {
     setToast({ text, type });
@@ -107,9 +108,26 @@ export default function QuizExplorerWorkspace({
     }
   }, []);
 
+  // Listen to popstate (back / forward navigation)
+  useEffect(() => {
+    const handlePopState = () => {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const folderId = sp.get("folderId") || null;
+        setCurrentFolderId(folderId);
+        fetchExplorer(folderId);
+      } catch {
+        // fallback
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [fetchExplorer]);
+
   // Navigate folder drill-down / drill-up
   const handleNavigateFolder = (folderId) => {
     setCurrentFolderId(folderId);
+    fetchExplorer(folderId);
     try {
       const url = new URL(window.location.href);
       if (folderId) {
@@ -167,7 +185,11 @@ export default function QuizExplorerWorkspace({
         showToast("Folder updated successfully.");
       } else {
         // Create
-        const res = await axios.post(`${baseUrl}/api/quizzes/folders`, formData, getAuthHeaders());
+        const payload = {
+          ...formData,
+          linkedQuizIds: folderModal.autoMoveItemId ? [folderModal.autoMoveItemId] : []
+        };
+        const res = await axios.post(`${baseUrl}/api/quizzes/folders`, payload, getAuthHeaders());
         if (res.data?.success) {
           showToast(`Folder "${formData.title}" created successfully.`);
         }
@@ -379,13 +401,14 @@ export default function QuizExplorerWorkspace({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "12px",
-          marginBottom: "12px",
-          padding: "8px 16px",
-          borderRadius: "14px",
+          gap: "14px",
+          marginBottom: "16px",
+          padding: "10px 18px",
+          borderRadius: "16px",
           border: "1px solid var(--border-color)",
           backgroundColor: "var(--bg-card)",
-          flexWrap: "wrap"
+          flexWrap: "wrap",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.02)"
         }}
       >
         <div style={{ flex: "1 1 240px", minWidth: "180px" }}>
@@ -402,9 +425,9 @@ export default function QuizExplorerWorkspace({
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "8px",
+              gap: "10px",
               padding: "6px 14px",
-              borderRadius: "10px",
+              borderRadius: "12px",
               fontSize: "12px",
               fontWeight: "600",
               backgroundColor: "var(--bg-input)",
@@ -412,32 +435,35 @@ export default function QuizExplorerWorkspace({
               color: "var(--text-secondary)"
             }}
           >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
               <Folder size={13} style={{ color: "#f59e0b" }} />
               <strong style={{ color: "var(--text-primary)" }}>{folders.length}</strong>
               <span>Folder{folders.length !== 1 ? "s" : ""}</span>
             </span>
 
-            <span style={{ color: "var(--border-color)" }}>|</span>
+            <span style={{ opacity: 0.3 }}>•</span>
 
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <FileText size={13} style={{ color: "var(--primary)" }} />
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <FileText size={13} style={{ color: "#8b5cf6" }} />
               <strong style={{ color: "var(--text-primary)" }}>{quizzes.length}</strong>
               <span>Quiz{quizzes.length !== 1 ? "zes" : ""}</span>
             </span>
 
             {quizzes.length > 0 && (
               <>
-                <span style={{ color: "var(--border-color)" }}>|</span>
+                <span style={{ opacity: 0.3 }}>•</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", color: "#10b981", fontWeight: "700" }}>
                   <CheckCircle2 size={13} />
                   <span>{quizzes.filter(q => q.status === "Published" || q.published).length} Published</span>
                 </span>
                 {quizzes.some(q => q.status !== "Published" && !q.published) && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", color: "#f59e0b", fontWeight: "700", marginLeft: "4px" }}>
-                    <AlertCircle size={13} />
-                    <span>{quizzes.filter(q => q.status !== "Published" && !q.published).length} Draft</span>
-                  </span>
+                  <>
+                    <span style={{ opacity: 0.3 }}>•</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", color: "#f59e0b", fontWeight: "700" }}>
+                      <AlertCircle size={13} />
+                      <span>{quizzes.filter(q => q.status !== "Published" && !q.published).length} Draft</span>
+                    </span>
+                  </>
                 )}
               </>
             )}
@@ -498,32 +524,126 @@ export default function QuizExplorerWorkspace({
       ) : viewMode === "grid" ? (
         <div>
           {/* Folders in Current Level */}
-          <QuizFolderGrid
-            folders={folders}
-            onNavigateFolder={handleNavigateFolder}
-            onEditFolder={(f) => setCourseEditorModal({ isOpen: true, folderId: f._id })}
-            onMoveFolder={(id) => setMoveModal({ isOpen: true, itemIds: [id], itemType: "folder" })}
-            onDeleteFolder={handleDeleteFolder}
-            onTogglePublish={handleTogglePublish}
-            onCloneFolder={handleCloneFolder}
-            onViewAnalytics={(f) => setAnalyticsModal({ isOpen: true, folderId: f._id, folderTitle: f.title })}
-            onExportFolder={handleExportFolder}
-          />
+          {folders.length > 0 ? (
+            <QuizFolderGrid
+              folders={folders}
+              onNavigateFolder={handleNavigateFolder}
+              onDropOnFolder={(itemId, itemType, destinationFolderId) => handleDropOnBreadcrumb(itemId, itemType, destinationFolderId)}
+              onEditFolder={(f) => setCourseEditorModal({ isOpen: true, folderId: f._id })}
+              onMoveFolder={(id) => setMoveModal({ isOpen: true, itemIds: [id], itemType: "folder" })}
+              onDeleteFolder={handleDeleteFolder}
+              onTogglePublish={handleTogglePublish}
+              onCloneFolder={handleCloneFolder}
+              onViewAnalytics={(f) => setAnalyticsModal({ isOpen: true, folderId: f._id, folderTitle: f.title })}
+              onExportFolder={handleExportFolder}
+            />
+          ) : (
+            <div className="mt-6 mb-8">
+              <div className="flex items-center gap-2 mb-3.5 px-1">
+                <Layers size={16} className="text-primary" />
+                <h3 className="text-xs font-bold uppercase tracking-wider m-0" style={{ color: "var(--text-secondary)" }}>
+                  Folders (0)
+                </h3>
+              </div>
 
-          {/* Quizzes in Current Level */}
-          <QuizCardsGrid
-            quizzes={filteredQuizzes}
-            onEditQuiz={onEditQuiz}
-            onManageQuestions={onManageQuestions}
-            onMoveQuiz={(id) => setMoveModal({ isOpen: true, itemIds: [id], itemType: "quiz" })}
-            onDuplicateQuiz={onDuplicateQuiz}
-            onDeleteQuiz={onDeleteQuiz}
-            onTogglePublish={handleTogglePublish}
-          />
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.dataTransfer.dropEffect = "move";
+                  setIsDraggingOverEmpty(true);
+                }}
+                onDragLeave={(e) => {
+                  if (e.currentTarget.contains(e.relatedTarget)) return;
+                  setIsDraggingOverEmpty(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingOverEmpty(false);
+                  try {
+                    const raw = e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("application/json") || e.dataTransfer.getData("text");
+                    if (!raw) return;
+                    const item = JSON.parse(raw);
+                    if (item.id) {
+                      setFolderModal({ isOpen: true, data: null, autoMoveItemId: item.id, autoMoveItemType: item.type });
+                    }
+                  } catch (err) {
+                    console.error("Drop on empty folder area error:", err);
+                  }
+                }}
+                style={{
+                  padding: "18px 24px",
+                  borderRadius: "16px",
+                  border: isDraggingOverEmpty ? "2px dashed #f59e0b" : "1px dashed var(--border-color)",
+                  backgroundColor: isDraggingOverEmpty ? "rgba(245, 158, 11, 0.12)" : "var(--bg-card)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "14px",
+                  transition: "all 0.15s ease",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.02)"
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-amber-500 shadow-xs shrink-0"
+                    style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border-color)" }}
+                  >
+                    <FolderPlus size={20} />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider m-0 mb-0.5" style={{ color: "var(--text-primary)" }}>
+                      {isDraggingOverEmpty ? "Drop here to create a new folder with this quiz!" : "No folders in this directory"}
+                    </h4>
+                    <p className="text-xs m-0" style={{ color: "var(--text-secondary)" }}>
+                      {isDraggingOverEmpty ? "Release mouse to name your new folder" : "Drag and drop any quiz here or click \"New Folder\" to organize your exams."}
+                    </p>
+                  </div>
+                </div>
 
-          {folders.length === 0 && filteredQuizzes.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFolderModal({ isOpen: true, data: null })}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border shadow-xs"
+                  style={{
+                    backgroundColor: "rgba(245, 158, 11, 0.14)",
+                    borderColor: "rgba(245, 158, 11, 0.35)",
+                    color: "#f59e0b"
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "rgba(245, 158, 11, 0.25)";
+                    e.currentTarget.style.borderColor = "#f59e0b";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "rgba(245, 158, 11, 0.14)";
+                    e.currentTarget.style.borderColor = "rgba(245, 158, 11, 0.35)";
+                  }}
+                >
+                  <FolderPlus size={15} style={{ color: "#f59e0b" }} />
+                  <span>+ New Folder</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Quizzes in Current Level - Only display when inside an open folder */}
+          {Boolean(currentFolderId) && (
+            <QuizCardsGrid
+              quizzes={filteredQuizzes}
+              onEditQuiz={onEditQuiz}
+              onManageQuestions={onManageQuestions}
+              onMoveQuiz={(id) => setMoveModal({ isOpen: true, itemIds: [id], itemType: "quiz" })}
+              onDuplicateQuiz={onDuplicateQuiz}
+              onDeleteQuiz={onDeleteQuiz}
+              onTogglePublish={handleTogglePublish}
+            />
+          )}
+
+          {Boolean(currentFolderId) && filteredQuizzes.length === 0 && folders.length === 0 && (
             <div
-              className="py-16 px-6 text-center rounded-2xl border flex flex-col items-center justify-center my-4 transition-all"
+              className="py-16 px-6 text-center rounded-2xl border flex flex-col items-center justify-center my-6 transition-all"
               style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)" }}
             >
               <div
@@ -533,35 +653,32 @@ export default function QuizExplorerWorkspace({
                 <FolderOpen size={32} className="text-primary" />
               </div>
               <h3 className="text-base font-bold m-0" style={{ color: "var(--text-primary)" }}>
-                This directory is empty
+                This folder is empty
               </h3>
               <p className="text-xs max-w-sm mt-1.5 mb-6" style={{ color: "var(--text-secondary)" }}>
-                Create a folder to organize your exams or add your first quiz.
+                Add your first quiz to this folder or move existing quizzes here.
               </p>
-              <div className="flex items-center gap-3 flex-wrap justify-center">
-                <button
-                  type="button"
-                  onClick={() => setFolderModal({ isOpen: true, data: null })}
-                  className="btn-prepmark-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border-none cursor-pointer"
-                  style={{ backgroundColor: "#6E3FF3", color: "#ffffff" }}
-                >
-                  <FolderPlus size={15} />
-                  <span>Create Folder</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onCreateQuiz && onCreateQuiz(currentFolderId)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
-                  style={{
-                    backgroundColor: "var(--bg-input)",
-                    borderColor: "var(--border-color)",
-                    color: "var(--text-primary)"
-                  }}
-                >
-                  <Plus size={15} />
-                  <span>Create Exam</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => onCreateQuiz && onCreateQuiz(currentFolderId)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border shadow-xs"
+                style={{
+                  backgroundColor: "rgba(110, 63, 243, 0.15)",
+                  borderColor: "rgba(110, 63, 243, 0.4)",
+                  color: "#8b5cf6"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "rgba(110, 63, 243, 0.25)";
+                  e.currentTarget.style.borderColor = "#8b5cf6";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "rgba(110, 63, 243, 0.15)";
+                  e.currentTarget.style.borderColor = "rgba(110, 63, 243, 0.4)";
+                }}
+              >
+                <Plus size={15} style={{ color: "#8b5cf6" }} />
+                <span>+ Create Quiz</span>
+              </button>
             </div>
           )}
         </div>
@@ -569,7 +686,7 @@ export default function QuizExplorerWorkspace({
         /* List / Table View (AppX Enterprise Table) */
         <QuizTableView
           folders={folders}
-          quizzes={filteredQuizzes}
+          quizzes={Boolean(currentFolderId) ? filteredQuizzes : []}
           currentFolderName={currentFolderName}
           onNavigateFolder={handleNavigateFolder}
           onEditFolder={(f) => setCourseEditorModal({ isOpen: true, folderId: f._id })}

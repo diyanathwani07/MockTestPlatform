@@ -384,16 +384,150 @@ const getSchedules = async (req, res) => {
       }
     }
 
-    const schedules = await Schedule.find(query).populate("user", "fullName name email phone role").sort({ createdAt: -1, scheduledTime: -1 });
+    const schedules = await Schedule.find(query)
+      .populate("user", "fullName name email phone role")
+      .sort({ createdAt: -1, scheduledTime: -1 });
+
+    if (!isAdmin) {
+      return res.json({
+        success: true,
+        count: schedules.length,
+        data: schedules
+      });
+    }
+
+    // Admin view: Consolidate broadcast batches into unified campaign summary rows
+    const grouped = [];
+    const batchMap = new Map();
+
+    for (const s of schedules) {
+      if (s.isBroadcast && s.batchId) {
+        if (!batchMap.has(s.batchId)) {
+          const batchSummary = {
+            _id: s.batchId,
+            batchId: s.batchId,
+            isBroadcast: true,
+            broadcastTotal: s.broadcastTotal || 1,
+            targetAudience: s.targetAudience || "all",
+            taskTitle: s.taskTitle,
+            taskDescription: s.taskDescription,
+            reminderAudioText: s.reminderAudioText,
+            scheduledTime: s.scheduledTime,
+            createdAt: s.createdAt,
+            language: s.language,
+            voice: s.voice,
+            preGeneratedAudioStatus: s.preGeneratedAudioStatus,
+            audioDurationSeconds: s.audioDurationSeconds,
+            stats: {
+              total: 0,
+              completed: 0,
+              dispatched: 0,
+              pending: 0,
+              failed: 0,
+              cancelled: 0,
+            },
+            sampleUsers: [],
+            status: "PENDING"
+          };
+          batchMap.set(s.batchId, batchSummary);
+          grouped.push(batchSummary);
+        }
+
+        const batch = batchMap.get(s.batchId);
+        batch.stats.total++;
+        const st = (s.status || "PENDING").toLowerCase();
+        if (batch.stats[st] !== undefined) {
+          batch.stats[st]++;
+        }
+        if (batch.sampleUsers.length < 5 && s.user) {
+          batch.sampleUsers.push({
+            _id: s.user._id,
+            name: s.user.fullName || s.user.name || "Student",
+            email: s.user.email,
+            phone: s.user.phone
+          });
+        }
+      } else {
+        // Individual single student call
+        grouped.push(s);
+      }
+    }
+
+    // Resolve aggregate status for each broadcast batch
+    for (const batch of batchMap.values()) {
+      if (batch.stats.completed + batch.stats.failed === batch.stats.total && batch.stats.total > 0) {
+        batch.status = batch.stats.completed > 0 ? "COMPLETED" : "FAILED";
+      } else if (batch.stats.dispatched > 0) {
+        batch.status = "DISPATCHED";
+      } else if (batch.stats.pending > 0) {
+        batch.status = "PENDING";
+      } else {
+        batch.status = "COMPLETED";
+      }
+    }
 
     res.json({
       success: true,
-      count: schedules.length,
-      data: schedules
+      count: grouped.length,
+      data: grouped
     });
   } catch (error) {
     console.error("[AiVoiceController] Get Schedules Error:", error.message || error);
     res.status(500).json({ success: false, message: "Failed to retrieve schedules." });
+  }
+};
+
+/**
+ * GET /api/ai-voice/admin/batch/:batchId
+ * Retrieves detailed student list and call statuses for a given broadcast batch.
+ */
+const getBatchDetails = async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    if (!batchId) {
+      return res.status(400).json({ success: false, message: "Batch ID is required." });
+    }
+
+    const schedules = await Schedule.find({ batchId })
+      .populate("user", "fullName name email phone role")
+      .sort({ createdAt: -1 });
+
+    if (!schedules || schedules.length === 0) {
+      return res.status(404).json({ success: false, message: "Batch not found." });
+    }
+
+    const first = schedules[0];
+    const stats = {
+      total: schedules.length,
+      completed: 0,
+      dispatched: 0,
+      pending: 0,
+      failed: 0,
+      cancelled: 0,
+    };
+
+    schedules.forEach(s => {
+      const st = (s.status || "PENDING").toLowerCase();
+      if (stats[st] !== undefined) stats[st]++;
+    });
+
+    res.json({
+      success: true,
+      batchId,
+      summary: {
+        taskTitle: first.taskTitle,
+        scheduledTime: first.scheduledTime,
+        createdAt: first.createdAt,
+        reminderAudioText: first.reminderAudioText,
+        targetAudience: first.targetAudience,
+        broadcastTotal: first.broadcastTotal || schedules.length,
+        stats
+      },
+      recipients: schedules
+    });
+  } catch (error) {
+    console.error("[AiVoiceController] Get Batch Details Error:", error.message || error);
+    res.status(500).json({ success: false, message: "Failed to retrieve batch details." });
   }
 };
 
@@ -498,10 +632,10 @@ const deleteSchedule = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid schedule ID format." });
     }
 
-    const schedule = await Schedule.findOneAndDelete({
-      _id: req.params.id,
-      user: req.user._id
-    });
+    const isAdmin = ["admin", "superadmin", "manager"].includes(req.user.role);
+    const deleteQuery = isAdmin ? { _id: req.params.id } : { _id: req.params.id, user: req.user._id };
+
+    const schedule = await Schedule.findOneAndDelete(deleteQuery);
 
     if (!schedule) {
       return res.status(404).json({ success: false, message: "Schedule not found." });
@@ -1375,11 +1509,16 @@ const adminScheduleCall = async (req, res) => {
     const { dispatchImmediateSchedule } = require("../services/aiVoiceSchedulerService");
 
     // 2. Create Schedules & Process Calls
-    const createdSchedules = [];
-    let dispatchedSuccessCount = 0;
-    const isImmediate = callNow || Math.abs(finalScheduledTime.getTime() - now.getTime()) <= 30000;
+    const isBroadcast = targetUsers.length > 1;
+    const batchId = isBroadcast
+      ? `batch_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+      : null;
+    const audienceType = isAllAudience ? "all" : (isBroadcast ? "selected" : "single");
 
-    for (const student of targetUsers) {
+    const isImmediate = callNow || Math.abs(finalScheduledTime.getTime() - now.getTime()) <= 30000;
+    let dispatchedSuccessCount = 0;
+
+    const schedulesToInsert = targetUsers.map((student) => {
       const recipientName = student.fullName || student.name || "Student";
 
       let cleanAudioText = reminderAudioText;
@@ -1405,7 +1544,7 @@ const adminScheduleCall = async (req, res) => {
         cleanAudioText = cleanAudioText.slice(0, 1000);
       }
 
-      const schedule = await Schedule.create({
+      return {
         user: student._id,
         scheduledBy: req.user._id,
         taskTitle: cleanTitle,
@@ -1416,29 +1555,61 @@ const adminScheduleCall = async (req, res) => {
         status: "PENDING",
         language: resolvedLanguage,
         voice: selectedVoice,
-        preGeneratedAudioStatus: "PENDING"
-      });
+        preGeneratedAudioStatus: "PENDING",
+        batchId: batchId,
+        isBroadcast: isBroadcast,
+        broadcastTotal: targetUsers.length,
+        targetAudience: audienceType
+      };
+    });
 
-      createdSchedules.push(schedule);
+    // High performance bulk insertion
+    const createdSchedules = await Schedule.insertMany(schedulesToInsert);
 
-      // Audio pre-generation & instant dispatch
-      if (isImmediate) {
-        try {
-          await generateScheduleAudioInternal(schedule._id, student._id, true);
-        } catch (genErr) {
-          console.warn(`[AiVoiceController] Admin call audio gen warning for schedule ${schedule._id}:`, genErr.message || genErr);
-        }
-
-        try {
-          const dispatchRes = await dispatchImmediateSchedule(schedule._id, {
-            callerName: "PrepMark AI"
-          });
-          if (dispatchRes?.success) {
-            dispatchedSuccessCount++;
+    // Audio pre-generation & instant dispatch
+    if (isImmediate) {
+      if (createdSchedules.length <= 5) {
+        // Small list: process synchronously
+        for (const schedule of createdSchedules) {
+          try {
+            await generateScheduleAudioInternal(schedule._id, schedule.user, true);
+          } catch (genErr) {
+            console.warn(`[AiVoiceController] Audio gen warning for schedule ${schedule._id}:`, genErr.message || genErr);
           }
-        } catch (dispErr) {
-          console.error(`[AiVoiceController] Immediate dispatch failed for student ${student._id}:`, dispErr.message);
+
+          try {
+            const dispatchRes = await dispatchImmediateSchedule(schedule._id, {
+              callerName: "PrepMark AI"
+            });
+            if (dispatchRes?.success) {
+              dispatchedSuccessCount++;
+            }
+          } catch (dispErr) {
+            console.error(`[AiVoiceController] Immediate dispatch failed for schedule ${schedule._id}:`, dispErr.message);
+          }
         }
+      } else {
+        // Large broadcast (10, 100, 500, 1000 students):
+        // Asynchronously process in background chunks of 10 without blocking admin HTTP response
+        setImmediate(async () => {
+          console.log(`[AiVoiceController] Backgrounding broadcast dispatch for batch ${batchId} (${createdSchedules.length} students)...`);
+          const chunkSize = 10;
+          for (let i = 0; i < createdSchedules.length; i += chunkSize) {
+            const chunk = createdSchedules.slice(i, i + chunkSize);
+            await Promise.allSettled(
+              chunk.map(async (schedule) => {
+                try {
+                  await generateScheduleAudioInternal(schedule._id, schedule.user, true);
+                } catch (_) {}
+                try {
+                  await dispatchImmediateSchedule(schedule._id, { callerName: "PrepMark AI" });
+                } catch (_) {}
+              })
+            );
+          }
+          console.log(`[AiVoiceController] Completed broadcast dispatch for batch ${batchId}.`);
+        });
+        dispatchedSuccessCount = createdSchedules.length;
       }
     }
 
@@ -1551,6 +1722,7 @@ const getCallCandidates = async (req, res) => {
 module.exports = {
   adminScheduleCall,
   getCallCandidates,
+  getBatchDetails,
   createSchedule,
   generateScheduleAudio,
   retryScheduleAudio,

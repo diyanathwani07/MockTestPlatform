@@ -25,11 +25,13 @@ const {
   getEligibleExamsForReminders,
   adminScheduleCall,
   getCallCandidates,
+  getBatchDetails,
 } = require("../controllers/aiVoiceController");
 
 // Admin Call Scheduling & User Selection
 router.post("/admin/schedule-call", protect, adminOnly, adminScheduleCall);
 router.get("/admin/users", protect, adminOnly, getCallCandidates);
+router.get("/admin/batch/:batchId", protect, adminOnly, getBatchDetails);
 
 // Exam & Quiz Voice Reminder endpoints
 router.post("/exam-reminder", protect, aiLimiter, scheduleExamReminder);

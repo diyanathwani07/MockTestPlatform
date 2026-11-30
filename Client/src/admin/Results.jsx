@@ -1,11 +1,13 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import AdminSidebar from "./components/AdminSidebar";
 import AdminNavbar from "./components/AdminNavbar";
-import { Users, CheckCircle, Star, GraduationCap, RotateCcw } from "lucide-react";
+import { Users, CheckCircle, Star, GraduationCap, RotateCcw, Download } from "lucide-react";
 import MuiDatePicker from "../components/MuiDatePicker";
+import { ReportsView } from "./Reports";
 import "../css/admin/AdminLayout.css";
+import "../css/admin/AdminDashboard.css";
 import "../css/admin/ResultsDashboard.css";
 
 // Reusable Searchable & Scrollable Dropdown Component
@@ -168,6 +170,26 @@ function SearchableDropdown({ label, options, selected, onSelect, placeholder = 
 
 
 function Results() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentTab = searchParams.get("tab") || "results";
+  const [activeTab, setActiveTab] = useState(currentTab === "reports" ? "reports" : "results");
+
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "reports" || tab === "results") {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (tab === "results") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ tab });
+    }
+  };
+
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -299,6 +321,75 @@ function Results() {
   const totalQuizPages = Math.max(1, Math.ceil(allQuizStats.length / itemsPerPage));
   const quizStats = allQuizStats.slice((quizPage - 1) * itemsPerPage, quizPage * itemsPerPage);
 
+  const formatTime = (seconds) => {
+    if (!seconds || seconds <= 0) return "—";
+    const m = Math.floor(seconds / 60);
+    const s = Math.round(seconds % 60);
+    if (m === 0) return `${s}s`;
+    return `${m}m ${s}s`;
+  };
+
+  const handleExportCSV = (specificQuizName = null) => {
+    const listToExport = specificQuizName
+      ? results.filter(r => (r.quizTitle || r.subject || "Untitled Quiz") === specificQuizName)
+      : filteredResults;
+
+    if (!listToExport || listToExport.length === 0) {
+      alert("No test results available to export.");
+      return;
+    }
+
+    const headers = [
+      "Quiz Name",
+      "Subject",
+      "Candidate Name",
+      "Candidate Email",
+      "Score",
+      "Total Marks",
+      "Percentage",
+      "Result Status",
+      "Time Taken",
+      "Date & Time"
+    ];
+
+    const rows = listToExport.map(r => {
+      const percentage = r.total > 0 ? ((r.score / r.total) * 100).toFixed(2) : "0.00";
+      const status = Number(percentage) >= 40 ? "PASS" : "FAIL";
+      const quizName = r.quizTitle || r.subject || "Untitled Quiz";
+      const candName = r.userId?.fullName || "Unknown Candidate";
+      const candEmail = r.userId?.email || "";
+      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : "N/A";
+
+      return [
+        `"${quizName.replace(/"/g, '""')}"`,
+        `"${(r.subject || 'General').replace(/"/g, '""')}"`,
+        `"${candName.replace(/"/g, '""')}"`,
+        `"${candEmail.replace(/"/g, '""')}"`,
+        r.score,
+        r.total,
+        `"${percentage}%"`,
+        `"${status}"`,
+        `"${formatTime(r.timeTaken)}"`,
+        `"${dateStr}"`
+      ];
+    });
+
+    const filename = specificQuizName 
+      ? `PrepMark_${specificQuizName.replace(/[^a-zA-Z0-9_-]/g, '_')}_Report`
+      : `PrepMark_Test_Results_${new Date().toISOString().split("T")[0]}`;
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(row => row.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${filename}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const getScoreBadgeClass = (pct) => {
     if (pct >= 80) return "excellent";
     if (pct >= 60) return "good";
@@ -310,11 +401,59 @@ function Results() {
     <div className="admin-layout">
       <AdminSidebar />
       <div className="admin-main">
-        <AdminNavbar title="Results" />
+        <AdminNavbar title={activeTab === "reports" ? "Reports" : "Results"} />
         
         <div className="results-dashboard">
-          
-          <div className="dashboard-header" style={{ justifyContent: "space-between", alignItems: "center" }}>
+
+          {/* Super Admin / Admin View Toggle Pill */}
+          <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: "24px" }}>
+            <div style={{ display: "inline-flex", background: "var(--bg-input, #F9FAFB)", border: "1.5px solid var(--border-color, #E5E7EB)", borderRadius: "100px", padding: "4px" }}>
+              <button
+                type="button"
+                onClick={() => handleTabChange("results")}
+                style={{
+                  padding: "8px 24px",
+                  borderRadius: "100px",
+                  fontWeight: "700",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  border: "none",
+                  background: activeTab === "results" ? "var(--primary)" : "transparent",
+                  color: activeTab === "results" ? "var(--primary-foreground, #ffffff)" : "var(--text-secondary, #6B7280)",
+                  boxShadow: activeTab === "results" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none",
+                  transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+                  outline: "none"
+                }}
+              >
+                Results
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("reports")}
+                style={{
+                  padding: "8px 24px",
+                  borderRadius: "100px",
+                  fontWeight: "700",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  border: "none",
+                  background: activeTab === "reports" ? "var(--primary)" : "transparent",
+                  color: activeTab === "reports" ? "var(--primary-foreground, #ffffff)" : "var(--text-secondary, #6B7280)",
+                  boxShadow: activeTab === "reports" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none",
+                  transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+                  outline: "none"
+                }}
+              >
+                Reports
+              </button>
+            </div>
+          </div>
+
+          {activeTab === "reports" ? (
+            <ReportsView results={results} loading={loading} />
+          ) : (
+            <>
+              <div className="dashboard-header" style={{ justifyContent: "space-between", alignItems: "center" }}>
             {/* FILTERS BAR */}
             <div className="filters-bar" style={{ margin: 0 }}>
               <input 
@@ -373,8 +512,13 @@ function Results() {
               >
                 <RotateCcw size={16} />
               </button>
-              <button className="btn-export" style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", gap: "8px" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <button 
+                onClick={() => handleExportCSV()}
+                className="btn-export" 
+                style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", cursor: "pointer" }}
+                title="Download current filtered test results (CSV)"
+              >
+                <Download size={16} />
                 Export Report
               </button>
             </div>
@@ -540,23 +684,46 @@ function Results() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
                 {/* Header */}
-                <div className="quiz-stats-grid-header" style={{ display: 'grid', gridTemplateColumns: '4fr 2fr 2fr 2fr 2fr 2fr', padding: '0 16px 8px 16px', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '700', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div className="quiz-stats-grid-header" style={{ display: 'grid', gridTemplateColumns: '3.6fr 1.6fr 1.6fr 1.6fr 1.6fr 1.6fr 1.2fr', padding: '0 16px 8px 16px', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '700', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   <div>Quiz</div>
-                  <div>Total Attempts</div>
-                  <div>Average Score</div>
-                  <div>Highest Score</div>
-                  <div>Lowest Score</div>
+                  <div>Attempts</div>
+                  <div>Avg Score</div>
+                  <div>Highest</div>
+                  <div>Lowest</div>
                   <div>Pass %</div>
+                  <div style={{ textAlign: "right" }}>Download</div>
                 </div>
                 {/* Rows */}
                 {quizStats.map((q, idx) => (
-                  <div key={idx} className="quiz-stats-grid-row" style={{ display: 'grid', gridTemplateColumns: '4fr 2fr 2fr 2fr 2fr 2fr', alignItems: 'center', padding: '12px 16px', borderBottom: idx === quizStats.length - 1 ? 'none' : '1px solid var(--border-color)', fontSize: '13px', color: 'var(--text-primary)' }}>
+                  <div key={idx} className="quiz-stats-grid-row" style={{ display: 'grid', gridTemplateColumns: '3.6fr 1.6fr 1.6fr 1.6fr 1.6fr 1.6fr 1.2fr', alignItems: 'center', padding: '12px 16px', borderBottom: idx === quizStats.length - 1 ? 'none' : '1px solid var(--border-color)', fontSize: '13px', color: 'var(--text-primary)' }}>
                     <div><strong>{q.name}</strong></div>
                     <div>{q.attempts}</div>
                     <div><span className={`score-badge ${getScoreBadgeClass(q.avgScore)}`}>{q.avgScore}%</span></div>
                     <div>{q.highest}%</div>
                     <div>{q.lowest}%</div>
                     <div>{q.passPercent}%</div>
+                    <div style={{ textAlign: "right" }}>
+                      <button
+                        type="button"
+                        onClick={() => handleExportCSV(q.name)}
+                        title={`Download all attempts for ${q.name}`}
+                        style={{
+                          background: "var(--bg-input)",
+                          border: "1px solid var(--border-color)",
+                          borderRadius: "6px",
+                          padding: "4px 8px",
+                          cursor: "pointer",
+                          color: "var(--primary)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          fontSize: "11px",
+                          fontWeight: "700"
+                        }}
+                      >
+                        <Download size={12} /> CSV
+                      </button>
+                    </div>
                   </div>
                 ))}
                 {loading ? (
@@ -654,6 +821,8 @@ function Results() {
                 )}
               </div>
             </div>
+          </>
+        )}
 
         </div>
       </div>

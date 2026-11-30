@@ -921,11 +921,64 @@ body.dark-mode .qb-pagination {
   box-sizing: border-box;
 }
 
-.qb-flip-front {
-  background-color: var(--violet);
-  color: white;
-  transform: rotateY(0deg);
-  box-shadow: 0 4px 12px rgba(110, 63, 243, 0.2);
+/* Dark mode: Crisp white active button with black text & icons */
+html.dark .qb-flip-front,
+[data-theme="dark"] .qb-flip-front,
+body.dark-mode .qb-flip-front,
+html.dark .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]),
+[data-theme="dark"] .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]),
+body.dark-mode .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15) !important;
+}
+
+html.dark .qb-flip-front *,
+[data-theme="dark"] .qb-flip-front *,
+body.dark-mode .qb-flip-front *,
+html.dark .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) *,
+[data-theme="dark"] .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) *,
+body.dark-mode .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) * {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+
+html.dark .qb-flip-front span:last-child,
+[data-theme="dark"] .qb-flip-front span:last-child,
+body.dark-mode .qb-flip-front span:last-child {
+  background-color: rgba(0, 0, 0, 0.15) !important;
+  color: #000000 !important;
+}
+
+/* Light mode: Crisp black/dark active button with white text & icons */
+:root:not(.dark) .qb-flip-front,
+html:not(.dark) .qb-flip-front,
+body:not(.dark-mode) .qb-flip-front,
+:root:not(.dark) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]),
+html:not(.dark) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]),
+body:not(.dark-mode) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+:root:not(.dark) .qb-flip-front *,
+html:not(.dark) .qb-flip-front *,
+body:not(.dark-mode) .qb-flip-front *,
+:root:not(.dark) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) *,
+html:not(.dark) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) *,
+body:not(.dark-mode) .qb-flip-card.flipped .qb-flip-back:not([style*="EF4444"]):not([style*="red"]) * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+:root:not(.dark) .qb-flip-front span:last-child,
+html:not(.dark) .qb-flip-front span:last-child,
+body:not(.dark-mode) .qb-flip-front span:last-child {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
 }
 
 .qb-flip-back {
@@ -933,4 +986,22 @@ body.dark-mode .qb-pagination {
   color: var(--text-primary);
   transform: rotateY(180deg);
   box-shadow: none;
+}
+
+/* Colorful vibrant folders in dark/light mode */
+.folder {
+  --folder-color: #6366F1 !important;
+  --folder-back-color: #4F46E5 !important;
+}
+.practice-grid > div:nth-child(3n+1) .folder {
+  --folder-color: #6366F1 !important;
+  --folder-back-color: #4F46E5 !important;
+}
+.practice-grid > div:nth-child(3n+2) .folder {
+  --folder-color: #3B82F6 !important;
+  --folder-back-color: #2563EB !important;
+}
+.practice-grid > div:nth-child(3n+3) .folder {
+  --folder-color: #22C55E !important;
+  --folder-back-color: #16A34A !important;
 }

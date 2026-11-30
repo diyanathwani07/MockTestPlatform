@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   X, User, ShieldCheck, Clock, Phone, AlertTriangle, Edit,
   UserMinus, UserCheck, Key, Trash2, ArrowLeft, Calendar,
-  Mail, Shield, ChevronDown, ChevronRight, MoreVertical, Search, CheckCircle, Lock
+  Mail, Shield, ChevronDown, ChevronRight, MoreVertical, MoreHorizontal, Search, CheckCircle, Lock, Download
 } from 'lucide-react';
 
 const STAFF_PANEL_PERMISSIONS = [
@@ -380,6 +380,36 @@ function Staff() {
     return matchesSearch && matchesDept;
   });
 
+  const handleExportCSV = () => {
+    if (!filteredStaff || filteredStaff.length === 0) {
+      alert("No admin records available to export.");
+      return;
+    }
+
+    const headers = ["Admin Member", "Email Address", "Phone Number", "Role", "Department", "Permissions", "Status", "Joining Date"];
+    const rows = filteredStaff.map(s => [
+      `"${(s.fullName || s.name || 'Unknown Admin').replace(/"/g, '""')}"`,
+      `"${(s.email || '').replace(/"/g, '""')}"`,
+      `"${(s.phone || s.mobileNumber || s.phoneNumber || '').replace(/"/g, '""')}"`,
+      `"${(s.role || 'admin').replace(/"/g, '""')}"`,
+      `"${(s.department || 'General').replace(/"/g, '""')}"`,
+      `"${(s.permissions || []).join('; ').replace(/"/g, '""')}"`,
+      `"${(s.status || (s.isArchived ? 'Archived' : 'Active')).replace(/"/g, '""')}"`,
+      `"${s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-') : 'N/A'}"`
+    ]);
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `PrepMark_Admin_Staff_${viewTab}_${new Date().toISOString().split("T")[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="admin-layout" style={{ display: "flex", minHeight: "100vh", width: "100%" }}>
       <AdminSidebar />
@@ -470,6 +500,27 @@ function Staff() {
                     Archived Admin
                   </button>
                 </div>
+
+                <button 
+                  onClick={handleExportCSV}
+                  className="create-quiz-pill-btn"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    padding: '8px 16px',
+                    fontSize: '12.5px',
+                    minHeight: '36px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    background: 'var(--bg-card)',
+                    border: '1.5px solid var(--border-color)',
+                    color: 'var(--text-primary)',
+                    cursor: 'pointer'
+                  }}
+                  title="Export admin members to CSV"
+                >
+                  <Download size={14} /> Export
+                </button>
 
                 <button 
                   onClick={() => setIsAddModalOpen(true)}
@@ -690,9 +741,8 @@ function Staff() {
                                 onClick={() => openActionsDrawer(s, 'menu')}
                                 className="action-dots-btn"
                                 title="Manage Actions"
-                                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '6px', color: 'var(--text-secondary)' }}
                               >
-                                •••
+                                <MoreHorizontal size={15} />
                               </button>
                             )}
                           </td>

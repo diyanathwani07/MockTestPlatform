@@ -26,7 +26,13 @@ import {
   CheckSquare,
   Plus,
   X,
-  Bookmark
+  Bookmark,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  ListFilter
 } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -62,7 +68,113 @@ const PRESET_TEMPLATES = [
   }
 ];
 
+// Demo / Preview Broadcast Campaign (Zero SMS/Voice cost, purely simulated for UI review)
+const MOCK_DEMO_STUDENTS = [
+  // Page 1: 1 to 20
+  { name: "Aarav Sharma", email: "aarav.sharma@gmail.com", phone: "9820145671", status: "COMPLETED", duration: 11, time: "10:30 AM" },
+  { name: "Priya Patel", email: "priya.patel@outlook.com", phone: "9830256782", status: "COMPLETED", duration: 12, time: "10:30 AM" },
+  { name: "Rohan Verma", email: "rohan.v@prepmark.com", phone: "9840367893", status: "DISPATCHED", duration: 10, time: "10:31 AM" },
+  { name: "Sneha Reddy", email: "sneha.reddy@gmail.com", phone: "9850478904", status: "FAILED", duration: 0, time: "10:31 AM" },
+  { name: "Vikram Joshi", email: "vikram.j@yahoo.com", phone: "9860589015", status: "COMPLETED", duration: 11, time: "10:31 AM" },
+  { name: "Ananya Deshmukh", email: "ananya.d@gmail.com", phone: "9870690126", status: "COMPLETED", duration: 9, time: "10:32 AM" },
+  { name: "Kabir Mehta", email: "kabir.mehta@gmail.com", phone: "9880701237", status: "PENDING", duration: 0, time: "10:32 AM" },
+  { name: "Ishaan Malhotra", email: "ishaan.m@gmail.com", phone: "9890812348", status: "COMPLETED", duration: 11, time: "10:32 AM" },
+  { name: "Diya Nathwani", email: "diya.nathwani@gmail.com", phone: "9822506633", status: "COMPLETED", duration: 10, time: "10:33 AM" },
+  { name: "Faraz Sheikh", email: "faraz.sheikh@gmail.com", phone: "9811923459", status: "DISPATCHED", duration: 11, time: "10:33 AM" },
+  { name: "Tanvi Kulkarni", email: "tanvi.k@gmail.com", phone: "9823034560", status: "COMPLETED", duration: 12, time: "10:33 AM" },
+  { name: "Aditya Nair", email: "aditya.nair@gmail.com", phone: "9834145671", status: "COMPLETED", duration: 10, time: "10:34 AM" },
+  { name: "Meera Iyer", email: "meera.iyer@gmail.com", phone: "9845256782", status: "FAILED", duration: 0, time: "10:34 AM" },
+  { name: "Siddharth Rao", email: "siddharth.r@gmail.com", phone: "9856367893", status: "COMPLETED", duration: 11, time: "10:34 AM" },
+  { name: "Kavya Menon", email: "kavya.m@gmail.com", phone: "9867478904", status: "COMPLETED", duration: 11, time: "10:35 AM" },
+  { name: "Aryan Kapoor", email: "aryan.k@gmail.com", phone: "9878589015", status: "DISPATCHED", duration: 10, time: "10:35 AM" },
+  { name: "Pooja Hegde", email: "pooja.h@gmail.com", phone: "9889690126", status: "COMPLETED", duration: 12, time: "10:35 AM" },
+  { name: "Rahul Saxena", email: "rahul.s@gmail.com", phone: "9890701237", status: "COMPLETED", duration: 11, time: "10:36 AM" },
+  { name: "Nisha Singhania", email: "nisha.s@gmail.com", phone: "9811812348", status: "FAILED", duration: 0, time: "10:36 AM" },
+  { name: "Kunal Bansal", email: "kunal.b@gmail.com", phone: "9822923459", status: "COMPLETED", duration: 10, time: "10:36 AM" },
+  // Page 2: 21 to 40
+  { name: "Harsh Vardhan", email: "harsh.v@gmail.com", phone: "9833034570", status: "COMPLETED", duration: 11, time: "10:37 AM" },
+  { name: "Divya Agarwal", email: "divya.a@gmail.com", phone: "9844145681", status: "COMPLETED", duration: 12, time: "10:37 AM" },
+  { name: "Karan Johar", email: "karan.j@gmail.com", phone: "9855256792", status: "DISPATCHED", duration: 10, time: "10:37 AM" },
+  { name: "Rhea Chakraborty", email: "rhea.c@gmail.com", phone: "9866367803", status: "COMPLETED", duration: 11, time: "10:38 AM" },
+  { name: "Manish Tiwari", email: "manish.t@gmail.com", phone: "9877478914", status: "COMPLETED", duration: 10, time: "10:38 AM" },
+  { name: "Shreya Ghoshal", email: "shreya.g@gmail.com", phone: "9888589025", status: "COMPLETED", duration: 12, time: "10:38 AM" },
+  { name: "Akash Gupta", email: "akash.g@gmail.com", phone: "9899690136", status: "PENDING", duration: 0, time: "10:39 AM" },
+  { name: "Komal Chawla", email: "komal.c@gmail.com", phone: "9810701247", status: "COMPLETED", duration: 11, time: "10:39 AM" },
+  { name: "Nitin Gadkari", email: "nitin.g@gmail.com", phone: "9821812358", status: "COMPLETED", duration: 11, time: "10:39 AM" },
+  { name: "Smriti Irani", email: "smriti.i@gmail.com", phone: "9832923469", status: "COMPLETED", duration: 10, time: "10:40 AM" },
+  { name: "Varun Dhawan", email: "varun.d@gmail.com", phone: "9843034570", status: "DISPATCHED", duration: 11, time: "10:40 AM" },
+  { name: "Alia Bhatt", email: "alia.b@gmail.com", phone: "9854145681", status: "COMPLETED", duration: 12, time: "10:40 AM" },
+  { name: "Ranbir Kapoor", email: "ranbir.k@gmail.com", phone: "9865256792", status: "COMPLETED", duration: 11, time: "10:41 AM" },
+  { name: "Deepika Padukone", email: "deepika.p@gmail.com", phone: "9876367803", status: "COMPLETED", duration: 11, time: "10:41 AM" },
+  { name: "Ranveer Singh", email: "ranveer.s@gmail.com", phone: "9887478914", status: "FAILED", duration: 0, time: "10:41 AM" },
+  { name: "Kiara Advani", email: "kiara.a@gmail.com", phone: "9898589025", status: "COMPLETED", duration: 11, time: "10:42 AM" },
+  { name: "Sidharth Malhotra", email: "sidharth.m@gmail.com", phone: "9819690136", status: "COMPLETED", duration: 10, time: "10:42 AM" },
+  { name: "Katrina Kaif", email: "katrina.k@gmail.com", phone: "9820701247", status: "COMPLETED", duration: 12, time: "10:42 AM" },
+  { name: "Vicky Kaushal", email: "vicky.k@gmail.com", phone: "9831812358", status: "DISPATCHED", duration: 11, time: "10:43 AM" },
+  { name: "Anushka Sharma", email: "anushka.s@gmail.com", phone: "9842923469", status: "COMPLETED", duration: 11, time: "10:43 AM" },
+  // Page 3: 41 to 60
+  { name: "Virat Kohli", email: "virat.k@gmail.com", phone: "9853034570", status: "COMPLETED", duration: 12, time: "10:44 AM" },
+  { name: "Rohit Sharma", email: "rohit.s@gmail.com", phone: "9864145681", status: "COMPLETED", duration: 11, time: "10:44 AM" },
+  { name: "Jasprit Bumrah", email: "jasprit.b@gmail.com", phone: "9875256792", status: "COMPLETED", duration: 10, time: "10:44 AM" },
+  { name: "Ravindra Jadeja", email: "ravindra.j@gmail.com", phone: "9886367803", status: "COMPLETED", duration: 11, time: "10:45 AM" },
+  { name: "Hardik Pandya", email: "hardik.p@gmail.com", phone: "9897478914", status: "COMPLETED", duration: 11, time: "10:45 AM" },
+  { name: "Shubman Gill", email: "shubman.g@gmail.com", phone: "9818589025", status: "DISPATCHED", duration: 10, time: "10:45 AM" },
+  { name: "KL Rahul", email: "kl.rahul@gmail.com", phone: "9829690136", status: "COMPLETED", duration: 12, time: "10:46 AM" },
+  { name: "Rishabh Pant", email: "rishabh.p@gmail.com", phone: "9830701247", status: "COMPLETED", duration: 11, time: "10:46 AM" },
+  { name: "Shreyas Iyer", email: "shreyas.i@gmail.com", phone: "9841812358", status: "COMPLETED", duration: 10, time: "10:46 AM" },
+  { name: "Mohammed Shami", email: "mohammed.s@gmail.com", phone: "9852923469", status: "FAILED", duration: 0, time: "10:47 AM" },
+  { name: "Mohammed Siraj", email: "mohammed.siraj@gmail.com", phone: "9863034570", status: "COMPLETED", duration: 11, time: "10:47 AM" },
+  { name: "Kuldeep Yadav", email: "kuldeep.y@gmail.com", phone: "9874145681", status: "COMPLETED", duration: 12, time: "10:47 AM" },
+  { name: "Axar Patel", email: "axar.p@gmail.com", phone: "9885256792", status: "COMPLETED", duration: 11, time: "10:48 AM" },
+  { name: "Yuzvendra Chahal", email: "yuzi.c@gmail.com", phone: "9896367803", status: "COMPLETED", duration: 11, time: "10:48 AM" },
+  { name: "Suryakumar Yadav", email: "sky.y@gmail.com", phone: "9817478914", status: "COMPLETED", duration: 12, time: "10:48 AM" },
+  { name: "Ishan Kishan", email: "ishan.k@gmail.com", phone: "9828589025", status: "DISPATCHED", duration: 10, time: "10:49 AM" },
+  { name: "Sanju Samson", email: "sanju.s@gmail.com", phone: "9839690136", status: "COMPLETED", duration: 11, time: "10:49 AM" },
+  { name: "Washington Sundar", email: "washi.s@gmail.com", phone: "9840701247", status: "COMPLETED", duration: 10, time: "10:49 AM" },
+  { name: "Arshdeep Singh", email: "arshdeep.s@gmail.com", phone: "9851812358", status: "COMPLETED", duration: 11, time: "10:50 AM" },
+  { name: "Rinku Singh", email: "rinku.s@gmail.com", phone: "9862923469", status: "COMPLETED", duration: 12, time: "10:50 AM" }
+];
+
+const SAMPLE_DEMO_CAMPAIGN = {
+  _id: "batch_demo_campaign_100",
+  batchId: "batch_demo_campaign_100",
+  isBroadcast: true,
+  isDemoPreview: true,
+  broadcastTotal: 60,
+  targetAudience: "all",
+  taskTitle: "Mock Test Diagnostic & Mentorship Call (Preview Campaign)",
+  taskDescription: "Automated broadcast call to all enrolled students for mock exam performance review.",
+  reminderAudioText: "Hello {studentName}! This is your mentor from PrepMark AI calling to follow up on your test preparation. Please check your personalized performance analysis today!",
+  scheduledTime: new Date(Date.now() - 3600 * 1000).toISOString(),
+  createdAt: new Date(Date.now() - 3600 * 1000).toISOString(),
+  language: "en",
+  voice: "Aoede",
+  preGeneratedAudioStatus: "READY",
+  audioDurationSeconds: 11,
+  stats: {
+    total: 60,
+    completed: 50,
+    dispatched: 6,
+    pending: 1,
+    failed: 3,
+  },
+  sampleUsers: [
+    { name: "Aarav Sharma", email: "aarav.sharma@gmail.com", phone: "9820145671" },
+    { name: "Priya Patel", email: "priya.patel@outlook.com", phone: "9830256782" },
+    { name: "Rohan Verma", email: "rohan.v@prepmark.com", phone: "9840367893" },
+    { name: "Sneha Reddy", email: "sneha.reddy@gmail.com", phone: "9850478904" }
+  ],
+  status: "COMPLETED"
+};
+
 export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpdated }) {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [userSearch, setUserSearch] = useState("");
@@ -124,6 +236,81 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [userFetchError, setUserFetchError] = useState("");
 
+  // Broadcast Batch Expansion & Drill-down
+  const [expandedBatchId, setExpandedBatchId] = useState(null);
+  const [batchDetails, setBatchDetails] = useState({});
+  const [batchSearch, setBatchSearch] = useState("");
+  const [batchStatusFilter, setBatchStatusFilter] = useState("ALL");
+  const [batchPage, setBatchPage] = useState(1);
+
+  // Re-call Custom Popup Modal State
+  const [recallModalItem, setRecallModalItem] = useState(null);
+  const [recallingInProgress, setRecallingInProgress] = useState(false);
+
+  const toggleExpandBatch = async (batchId) => {
+    if (expandedBatchId === batchId) {
+      setExpandedBatchId(null);
+      return;
+    }
+    setExpandedBatchId(batchId);
+    setBatchSearch("");
+    setBatchStatusFilter("ALL");
+    setBatchPage(1);
+
+    // Intercept demo preview campaign: instant client-side mock drill-down (Zero calls/Zero alerts)
+    if (batchId === "batch_demo_campaign_100") {
+      setBatchDetails((prev) => ({
+        ...prev,
+        [batchId]: {
+          loading: false,
+          data: {
+            success: true,
+            batchId,
+            summary: {
+              taskTitle: SAMPLE_DEMO_CAMPAIGN.taskTitle,
+              scheduledTime: SAMPLE_DEMO_CAMPAIGN.scheduledTime,
+              targetAudience: "all",
+              broadcastTotal: 60,
+              stats: SAMPLE_DEMO_CAMPAIGN.stats
+            },
+            recipients: MOCK_DEMO_STUDENTS.map((s, idx) => ({
+              _id: "demo_rec_" + (idx + 1),
+              user: { fullName: s.name, email: s.email, phone: s.phone },
+              status: s.status,
+              audioDurationSeconds: s.duration,
+              preGeneratedAudioStatus: s.status === "FAILED" ? "FAILED" : "READY",
+              scheduledTime: new Date(Date.now() - (idx + 1) * 60 * 1000).toISOString()
+            }))
+          }
+        }
+      }));
+      return;
+    }
+
+    if (!batchDetails[batchId] || !batchDetails[batchId].recipients) {
+      setBatchDetails((prev) => ({
+        ...prev,
+        [batchId]: { loading: true, error: null }
+      }));
+      try {
+        const res = await axios.get(`${API}/api/ai-voice/admin/batch/${batchId}`, {
+          headers: getAuthHeaders()
+        });
+        if (res.data?.success) {
+          setBatchDetails((prev) => ({
+            ...prev,
+            [batchId]: { loading: false, data: res.data }
+          }));
+        }
+      } catch (err) {
+        setBatchDetails((prev) => ({
+          ...prev,
+          [batchId]: { loading: false, error: err.response?.data?.message || err.message }
+        }));
+      }
+    }
+  };
+
   const getAuthHeaders = () => {
     const t = localStorage.getItem("token") || localStorage.getItem("adminToken");
     return t ? { Authorization: `Bearer ${t}` } : {};
@@ -158,11 +345,18 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
       const res = await axios.get(`${API}/api/ai-voice/schedule`, {
         headers: getAuthHeaders()
       });
-      if (res.data?.success) {
-        setRecentCalls(res.data.data || []);
+      const serverCalls = res.data?.data || [];
+      // Prepend the simulated preview demo campaign so admin can interact with the UI without making calls
+      const hasDemo = serverCalls.some((c) => c.batchId === SAMPLE_DEMO_CAMPAIGN.batchId);
+      if (!hasDemo) {
+        setRecentCalls([SAMPLE_DEMO_CAMPAIGN, ...serverCalls]);
+      } else {
+        setRecentCalls(serverCalls);
       }
     } catch (err) {
       console.warn("[AdminScheduleCall] Failed to fetch recent calls:", err.message);
+      // Fallback: provide demo preview campaign so admin can test UI even if server is offline
+      setRecentCalls([SAMPLE_DEMO_CAMPAIGN]);
     } finally {
       setLoadingHistory(false);
     }
@@ -424,9 +618,12 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
       });
 
       if (res.data?.success) {
+        const sched = res.data.data?.schedule;
         setCallResult({
           message: res.data.message || (timingMode === "NOW" ? "AI Voice Call dispatched immediately!" : "Call scheduled successfully!"),
-          details: res.data.data
+          details: res.data.data,
+          scheduleId: sched?._id,
+          status: sched?.status || (timingMode === "NOW" ? "DISPATCHED" : "PENDING")
         });
         fetchRecentCalls();
       }
@@ -451,12 +648,117 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
     }
   };
 
+  // Delete an existing schedule record from history
+  const handleDeleteSchedule = async (scheduleId, isBatch = false) => {
+    if (!window.confirm(`Are you sure you want to delete this ${isBatch ? "broadcast campaign" : "call log"} record?`)) return;
+    if (scheduleId === "batch_demo_campaign_100") {
+      setRecentCalls((prev) => prev.filter((c) => c._id !== scheduleId && c.batchId !== scheduleId));
+      return;
+    }
+    try {
+      await axios.delete(`${API}/api/ai-voice/schedule/${scheduleId}`, {
+        headers: getAuthHeaders()
+      });
+      setRecentCalls((prev) => prev.filter((c) => c._id !== scheduleId && c.batchId !== scheduleId));
+      fetchRecentCalls();
+    } catch (err) {
+      alert("Failed to delete schedule: " + (err.response?.data?.message || err.message));
+    }
+  };
+
+  // Open custom popup modal to re-call student
+  const handleReCall = (item) => {
+    setRecallModalItem(item);
+  };
+
+  const scrollToForm = () => {
+    const section = document.getElementById("admin-call-dispatch-section");
+    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    const main = document.querySelector(".admin-main");
+    if (main) main.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Immediate dispatch from custom popup modal
+  const handleConfirmRecallImmediate = async () => {
+    if (!recallModalItem) return;
+    const item = recallModalItem;
+    const studentName = item.user?.fullName || item.user?.name || "Student";
+
+    try {
+      setRecallingInProgress(true);
+      setErrorMsg("");
+      setCallResult(null);
+
+      const payload = {
+        targetAudience: "single",
+        targetUserId: item.user?._id || item.user,
+        taskTitle: item.taskTitle?.trim() || "AI Voice Call",
+        taskDescription: item.taskDescription || "",
+        reminderAudioText: item.reminderAudioText?.trim() || "",
+        voice: item.voice || "Aoede",
+        language: item.language || "auto",
+        callNow: true,
+        scheduledTime: new Date().toISOString()
+      };
+
+      const res = await axios.post(`${API}/api/ai-voice/admin/schedule-call`, payload, {
+        headers: getAuthHeaders()
+      });
+
+      if (res.data?.success) {
+        const sched = res.data.data?.schedule;
+        setCallResult({
+          message: `⚡ AI Voice Call re-dispatched immediately to ${studentName}! Target device will ring now.`,
+          details: res.data.data,
+          scheduleId: sched?._id,
+          status: sched?.status || "DISPATCHED"
+        });
+        fetchRecentCalls();
+      }
+    } catch (err) {
+      console.error("[AdminScheduleCall] Re-call dispatch error:", err);
+      setErrorMsg(err.response?.data?.message || err.message || "Failed to re-dispatch call.");
+    } finally {
+      setRecallingInProgress(false);
+      setRecallModalItem(null);
+      scrollToForm();
+    }
+  };
+
+  // Pre-fill form from custom popup modal and scroll to editor
+  const handleEditRecallInForm = () => {
+    if (!recallModalItem) return;
+    const item = recallModalItem;
+    const studentName = item.user?.fullName || item.user?.name || "Student";
+
+    if (item.user) {
+      setAudienceMode("single");
+      setSelectedUser(item.user);
+    }
+    if (item.taskTitle) setTaskTitle(item.taskTitle);
+    if (item.reminderAudioText) setReminderAudioText(item.reminderAudioText);
+    if (item.voice) setVoice(item.voice);
+    if (item.language) setLanguage(item.language);
+    setTimingMode("NOW");
+
+    setCallResult({
+      message: `Loaded ${studentName}'s call details into the form above. Review and click "Call Now" when ready.`,
+      details: null,
+      scheduleId: item._id,
+      status: `Ready to Re-call (Previous: ${item.status || "COMPLETED"})`
+    });
+
+    setRecallModalItem(null);
+    scrollToForm();
+  };
+
   const resolvedPreviewText = reminderAudioText
     .replace(/{studentName}/g, selectedUser ? (selectedUser.fullName || selectedUser.name) : "Student")
     .replace(/{taskTitle}/g, taskTitle || "Your Study Task");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    <div id="admin-call-dispatch-section" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* SECTION BANNER */}
       <div
         style={{
@@ -547,9 +849,23 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                 ⚡ Dispatched via Dual-Channel (High-Priority FCM Data Push + Socket.IO Room). Target device will ring immediately!
               </div>
             )}
-            <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
-              Schedule ID: {callResult.details?.schedule?._id} | Status: {callResult.details?.schedule?.status}
-            </div>
+            {(callResult.scheduleId || callResult.details?.schedule?._id) && (
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <span>
+                  Schedule ID:{" "}
+                  <code style={{ color: "var(--primary)", fontWeight: "600", padding: "1px 6px", background: "rgba(255, 255, 255, 0.06)", borderRadius: "4px" }}>
+                    {callResult.scheduleId || callResult.details?.schedule?._id}
+                  </code>
+                </span>
+                <span>•</span>
+                <span>
+                  Status:{" "}
+                  <strong style={{ color: "var(--text-primary)" }}>
+                    {callResult.status || callResult.details?.schedule?.status || "PENDING"}
+                  </strong>
+                </span>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -577,8 +893,10 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
-          gap: "24px"
+          gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
+          gap: isMobile ? "16px" : "24px",
+          width: "100%",
+          boxSizing: "border-box"
         }}
       >
         {/* COLUMN 1: USER / RECIPIENT SELECTION */}
@@ -587,10 +905,13 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
             display: "flex",
             flexDirection: "column",
             gap: "16px",
-            padding: "20px",
+            padding: isMobile ? "16px 14px" : "20px",
             background: "var(--bg-card)",
             borderRadius: "16px",
-            border: "1px solid var(--border-color)"
+            border: "1px solid var(--border-color)",
+            width: "100%",
+            boxSizing: "border-box",
+            overflow: "hidden"
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
@@ -626,11 +947,13 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr 1fr",
-              gap: "6px",
+              gap: isMobile ? "4px" : "6px",
               background: "var(--bg-input, rgba(255, 255, 255, 0.03))",
               padding: "4px",
               borderRadius: "10px",
-              border: "1px solid var(--border-color)"
+              border: "1px solid var(--border-color)",
+              width: "100%",
+              boxSizing: "border-box"
             }}
           >
             <button
@@ -640,20 +963,21 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "6px",
-                padding: "8px 6px",
+                gap: "4px",
+                padding: isMobile ? "8px 2px" : "8px 6px",
                 borderRadius: "8px",
                 border: "none",
                 background: audienceMode === "single" ? "var(--primary)" : "transparent",
                 color: audienceMode === "single" ? "var(--primary-foreground, #ffffff)" : "var(--text-secondary)",
                 boxShadow: audienceMode === "single" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none",
-                fontSize: "12px",
+                fontSize: isMobile ? "11px" : "12px",
                 fontWeight: "600",
                 cursor: "pointer",
-                transition: "all 0.15s ease"
+                transition: "all 0.15s ease",
+                whiteSpace: "nowrap"
               }}
             >
-              <User size={14} /> Single
+              <User size={13} style={{ flexShrink: 0 }} /> <span>Single</span>
             </button>
             <button
               type="button"
@@ -662,20 +986,21 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "6px",
-                padding: "8px 6px",
+                gap: "4px",
+                padding: isMobile ? "8px 2px" : "8px 6px",
                 borderRadius: "8px",
                 border: "none",
                 background: audienceMode === "selected" ? "var(--primary)" : "transparent",
                 color: audienceMode === "selected" ? "var(--primary-foreground, #ffffff)" : "var(--text-secondary)",
                 boxShadow: audienceMode === "selected" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none",
-                fontSize: "12px",
+                fontSize: isMobile ? "11px" : "12px",
                 fontWeight: "600",
                 cursor: "pointer",
-                transition: "all 0.15s ease"
+                transition: "all 0.15s ease",
+                whiteSpace: "nowrap"
               }}
             >
-              <CheckSquare size={14} /> Selected ({selectedUserIds.length})
+              <CheckSquare size={13} style={{ flexShrink: 0 }} /> <span>Selected ({selectedUserIds.length})</span>
             </button>
             <button
               type="button"
@@ -684,20 +1009,21 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "6px",
-                padding: "8px 6px",
+                gap: "4px",
+                padding: isMobile ? "8px 2px" : "8px 6px",
                 borderRadius: "8px",
                 border: "none",
                 background: audienceMode === "all" ? "var(--primary)" : "transparent",
                 color: audienceMode === "all" ? "var(--primary-foreground, #ffffff)" : "var(--text-secondary)",
                 boxShadow: audienceMode === "all" ? "0 2px 8px rgba(0, 0, 0, 0.15)" : "none",
-                fontSize: "12px",
+                fontSize: isMobile ? "11px" : "12px",
                 fontWeight: "600",
                 cursor: "pointer",
-                transition: "all 0.15s ease"
+                transition: "all 0.15s ease",
+                whiteSpace: "nowrap"
               }}
             >
-              <Globe size={14} /> All Enrolled
+              <Globe size={13} style={{ flexShrink: 0 }} /> <span>All ({totalEnrolledStudents})</span>
             </button>
           </div>
 
@@ -917,12 +1243,14 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
               {/* Users List with scroll */}
               <div
                 style={{
-                  maxHeight: "320px",
+                  maxHeight: isMobile ? "280px" : "320px",
                   overflowY: "auto",
+                  overflowX: "hidden",
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
-                  paddingRight: "4px"
+                  paddingRight: "2px",
+                  scrollbarWidth: "thin"
                 }}
               >
                 {loadingUsers ? (
@@ -958,21 +1286,24 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          padding: "10px 12px",
+                          padding: isMobile ? "8px 10px" : "10px 12px",
                           borderRadius: "10px",
                           background: isRowSelected ? "var(--bg-input, rgba(255, 255, 255, 0.08))" : "var(--bg-input, rgba(255, 255, 255, 0.02))",
                           border: isRowSelected ? "1.5px solid var(--primary)" : "1px solid var(--border-color)",
                           cursor: "pointer",
-                          transition: "all 0.15s ease"
+                          transition: "all 0.15s ease",
+                          width: "100%",
+                          boxSizing: "border-box",
+                          gap: "8px"
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0, overflow: "hidden" }}>
                           {audienceMode === "selected" && (
                             <input
                               type="checkbox"
                               checked={isMultiSelected}
                               onChange={() => toggleSelectUser(u._id)}
-                              style={{ accentColor: "var(--primary)", width: "16px", height: "16px", cursor: "pointer" }}
+                              style={{ accentColor: "var(--primary)", width: "16px", height: "16px", cursor: "pointer", flexShrink: 0 }}
                             />
                           )}
                           <div
@@ -986,22 +1317,23 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                               alignItems: "center",
                               justifyContent: "center",
                               fontSize: "12px",
-                              fontWeight: "700"
+                              fontWeight: "700",
+                              flexShrink: 0
                             }}
                           >
                             {(u.fullName || u.name || "U").charAt(0).toUpperCase()}
                           </div>
-                          <div>
-                            <div style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-primary)" }}>
+                          <div style={{ minWidth: 0, overflow: "hidden", flex: 1 }}>
+                            <div style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                               {u.fullName || u.name}
                             </div>
-                            <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                            <div style={{ fontSize: "11px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                               {u.email}
                             </div>
                           </div>
                         </div>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
                           {u.hasAndroid && (
                             <span
                               title="Android device registered with FCM push"
@@ -1792,9 +2124,9 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                 </tr>
               </thead>
               <tbody>
-                {recentCalls.slice(0, 15).map((item) => {
-                  const studentName = item.user?.fullName || item.user?.name || "Student";
-                  const studentEmail = item.user?.email || "";
+                {recentCalls.slice(0, 25).map((item) => {
+                  const isBatch = Boolean(item.isBroadcast && item.batchId);
+                  const isExpanded = expandedBatchId === item.batchId;
                   const dateStr = item.scheduledTime ? new Date(item.scheduledTime).toLocaleString() : "Now";
 
                   let badgeColor = "#94a3b8";
@@ -1812,6 +2144,498 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                     badgeColor = "#ef4444";
                     badgeBg = "rgba(239, 68, 68, 0.15)";
                   }
+
+                  // 1. BROADCAST BATCH SUMMARY ROW
+                  if (isBatch) {
+                    const totalStudents = item.broadcastTotal || item.stats?.total || 1;
+                    const batchState = batchDetails[item.batchId];
+                    const batchRecipients = batchState?.data?.recipients || [];
+
+                    // Filter recipients by search and status filter inside expanded drawer
+                    const filteredRecipients = batchRecipients.filter((rec) => {
+                      const name = rec.user?.fullName || rec.user?.name || "Student";
+                      const email = rec.user?.email || "";
+                      const phone = rec.user?.phone || "";
+                      const matchesSearch =
+                        !batchSearch ||
+                        name.toLowerCase().includes(batchSearch.toLowerCase()) ||
+                        email.toLowerCase().includes(batchSearch.toLowerCase()) ||
+                        phone.includes(batchSearch);
+                      const matchesStatus =
+                        batchStatusFilter === "ALL" ||
+                        (rec.status || "").toUpperCase() === batchStatusFilter;
+                      return matchesSearch && matchesStatus;
+                    });
+
+                    return (
+                      <React.Fragment key={item.batchId}>
+                        <tr
+                          onClick={() => toggleExpandBatch(item.batchId)}
+                          style={{
+                            borderBottom: isExpanded ? "none" : "1px solid rgba(255, 255, 255, 0.05)",
+                            background: isExpanded ? "rgba(99, 102, 241, 0.05)" : "transparent",
+                            cursor: "pointer",
+                            transition: "background 0.15s ease"
+                          }}
+                        >
+                          <td style={{ padding: "14px 12px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  width: "28px",
+                                  height: "28px",
+                                  borderRadius: "6px",
+                                  background: "rgba(99, 102, 241, 0.15)",
+                                  color: "var(--primary)"
+                                }}
+                              >
+                                <Radio size={14} />
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: "700", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
+                                  {item.targetAudience === "all" ? "All Enrolled Students" : "Selected Students Batch"}
+                                  <span
+                                    style={{
+                                      fontSize: "10.5px",
+                                      padding: "1px 6px",
+                                      borderRadius: "4px",
+                                      background: "var(--primary)",
+                                      color: "var(--primary-foreground)",
+                                      fontWeight: "700"
+                                    }}
+                                  >
+                                    Broadcast
+                                  </span>
+                                  {item.isDemoPreview && (
+                                    <span
+                                      style={{
+                                        fontSize: "10px",
+                                        padding: "1px 6px",
+                                        borderRadius: "4px",
+                                        background: "rgba(245, 158, 11, 0.18)",
+                                        color: "#f59e0b",
+                                        fontWeight: "700"
+                                      }}
+                                    >
+                                      UI Demo
+                                    </span>
+                                  )}
+                                </div>
+                                <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
+                                  {item.sampleUsers && item.sampleUsers.length > 0
+                                    ? `Recipients: ${item.sampleUsers.map(u => u.name).join(", ")}${totalStudents > item.sampleUsers.length ? " + others" : ""}`
+                                    : "Consolidated campaign"}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td style={{ padding: "14px 12px", maxWidth: "220px" }}>
+                            <div style={{ fontWeight: "600", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {item.taskTitle}
+                            </div>
+                            <div style={{ fontSize: "11px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {item.reminderAudioText}
+                            </div>
+                          </td>
+
+                          <td style={{ padding: "14px 12px", color: "var(--text-secondary)" }}>
+                            {dateStr}
+                          </td>
+
+                          <td style={{ padding: "14px 12px" }}>
+                            <div>
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  padding: "3px 8px",
+                                  borderRadius: "5px",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  background: badgeBg,
+                                  color: badgeColor
+                                }}
+                              >
+                                {item.status}
+                              </span>
+                              {item.stats && (
+                                <div style={{ display: "flex", gap: "6px", fontSize: "10px", marginTop: "4px", color: "var(--text-muted)" }}>
+                                  {item.stats.completed > 0 && <span style={{ color: "#3b82f6" }}>✓ {item.stats.completed} Done</span>}
+                                  {item.stats.dispatched > 0 && <span style={{ color: "#10b981" }}>⚡ {item.stats.dispatched} Dispatched</span>}
+                                  {item.stats.failed > 0 && <span style={{ color: "#ef4444" }}>✕ {item.stats.failed} Failed</span>}
+                                </div>
+                              )}
+                            </div>
+                          </td>
+
+                          <td style={{ padding: "14px 12px" }}>
+                            <span style={{ fontSize: "11.5px", color: "var(--text-secondary)" }}>
+                              {item.preGeneratedAudioStatus === "READY"
+                                ? `Ready (${item.audioDurationSeconds || 0}s)`
+                                : item.preGeneratedAudioStatus || "Ready"}
+                            </span>
+                          </td>
+
+                          <td style={{ padding: "14px 12px", textAlign: "right", whiteSpace: "nowrap" }}>
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "6px" }}>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleExpandBatch(item.batchId);
+                                }}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                  padding: "5px 10px",
+                                  borderRadius: "6px",
+                                  border: "1px solid var(--border-color)",
+                                  background: isExpanded ? "var(--primary)" : "rgba(255, 255, 255, 0.04)",
+                                  color: isExpanded ? "var(--primary-foreground)" : "var(--text-primary)",
+                                  fontSize: "11.5px",
+                                  fontWeight: "600",
+                                  cursor: "pointer",
+                                  transition: "all 0.15s ease"
+                                }}
+                              >
+                                {isExpanded ? (
+                                  <>
+                                    <ChevronUp size={13} />
+                                    Hide Students
+                                  </>
+                                ) : (
+                                  <>
+                                    <ChevronDown size={13} />
+                                    View Students
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        {/* 2. EXPANDABLE SUB-DRAWER: ALL STUDENT CALL LOGS */}
+                        {isExpanded && (
+                          <tr style={{ background: "rgba(99, 102, 241, 0.03)" }}>
+                            <td colSpan={6} style={{ padding: "0 14px 20px 14px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                              <div
+                                style={{
+                                  background: "var(--bg-body, rgba(0, 0, 0, 0.3))",
+                                  border: "1px solid var(--border-color)",
+                                  borderRadius: "12px",
+                                  padding: "16px 20px"
+                                }}
+                              >
+                                {/* Drawer Top Bar: Search & Status Filters */}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    gap: "12px",
+                                    flexWrap: "wrap",
+                                    marginBottom: "14px"
+                                  }}
+                                >
+                                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1, minWidth: "220px" }}>
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: "8px",
+                                        width: "100%",
+                                        maxWidth: "360px",
+                                        padding: "6px 10px",
+                                        borderRadius: "8px",
+                                        background: "rgba(255, 255, 255, 0.04)",
+                                        border: "1px solid var(--border-color)"
+                                      }}
+                                    >
+                                      <Search size={13} style={{ color: "var(--text-muted)" }} />
+                                      <input
+                                        type="text"
+                                        placeholder="Search student by name, email, or phone..."
+                                        value={batchSearch}
+                                        onChange={(e) => {
+                                          setBatchSearch(e.target.value);
+                                          setBatchPage(1);
+                                        }}
+                                        style={{
+                                          background: "transparent",
+                                          border: "none",
+                                          color: "var(--text-primary)",
+                                          fontSize: "12px",
+                                          width: "100%",
+                                          outline: "none"
+                                        }}
+                                      />
+                                      {batchSearch && (
+                                        <X
+                                          size={13}
+                                          style={{ cursor: "pointer", color: "var(--text-muted)" }}
+                                          onClick={() => {
+                                            setBatchSearch("");
+                                            setBatchPage(1);
+                                          }}
+                                        />
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {/* Filter chips */}
+                                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                                    <span style={{ fontSize: "11px", color: "var(--text-muted)", marginRight: "2px" }}>
+                                      Filter:
+                                    </span>
+                                    {["ALL", "COMPLETED", "DISPATCHED", "PENDING", "FAILED"].map((st) => (
+                                      <button
+                                        key={st}
+                                        type="button"
+                                        onClick={() => {
+                                          setBatchStatusFilter(st);
+                                          setBatchPage(1);
+                                        }}
+                                        style={{
+                                          padding: "3px 8px",
+                                          borderRadius: "6px",
+                                          border: batchStatusFilter === st ? "1px solid var(--primary)" : "1px solid var(--border-color)",
+                                          background: batchStatusFilter === st ? "var(--primary)" : "transparent",
+                                          color: batchStatusFilter === st ? "var(--primary-foreground)" : "var(--text-secondary)",
+                                          fontSize: "11px",
+                                          fontWeight: "600",
+                                          cursor: "pointer"
+                                        }}
+                                      >
+                                        {st}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Loading / Error / Table Content */}
+                                {batchState?.loading ? (
+                                  <div style={{ padding: "20px", textAlign: "center", color: "var(--text-muted)", fontSize: "12px" }}>
+                                    <RefreshCw size={14} className="animate-spin" style={{ display: "inline-block", marginRight: "6px" }} />
+                                    Loading student call logs...
+                                  </div>
+                                ) : batchState?.error ? (
+                                  <div style={{ padding: "14px", color: "#ef4444", fontSize: "12px", textAlign: "center" }}>
+                                    {batchState.error}
+                                  </div>
+                                ) : filteredRecipients.length === 0 ? (
+                                  <div style={{ padding: "16px", color: "var(--text-muted)", fontSize: "12px", textAlign: "center" }}>
+                                    No student calls found matching your filter criteria.
+                                  </div>
+                                ) : (() => {
+                                  const pageSize = 20;
+                                  const totalPages = Math.ceil(filteredRecipients.length / pageSize) || 1;
+                                  const safePage = Math.min(Math.max(batchPage, 1), totalPages);
+                                  const startIdx = (safePage - 1) * pageSize;
+                                  const endIdx = Math.min(startIdx + pageSize, filteredRecipients.length);
+                                  const displayedRecipients = filteredRecipients.slice(startIdx, endIdx);
+
+                                  return (
+                                    <>
+                                      <div style={{ maxHeight: "320px", overflowY: "auto" }}>
+                                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                                          <thead>
+                                            <tr style={{ borderBottom: "1px solid var(--border-color)", color: "var(--text-muted)" }}>
+                                              <th style={{ padding: "6px 8px" }}>Student</th>
+                                              <th style={{ padding: "6px 8px" }}>Phone Number</th>
+                                              <th style={{ padding: "6px 8px" }}>Status</th>
+                                              <th style={{ padding: "6px 8px" }}>Voice Audio</th>
+                                              <th style={{ padding: "6px 8px", textAlign: "right" }}>Scheduled / Dispatched</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            {displayedRecipients.map((rec) => {
+                                              const rName = rec.user?.fullName || rec.user?.name || "Student";
+                                              const rEmail = rec.user?.email || "";
+                                              const rPhone = rec.user?.phone ? `+91 ${rec.user.phone}` : "No phone registered";
+
+                                              let recBadgeColor = "#94a3b8";
+                                              let recBadgeBg = "rgba(148, 163, 184, 0.15)";
+                                              if (rec.status === "DISPATCHED") {
+                                                recBadgeColor = "#10b981";
+                                                recBadgeBg = "rgba(16, 185, 129, 0.15)";
+                                              } else if (rec.status === "COMPLETED") {
+                                                recBadgeColor = "#3b82f6";
+                                                recBadgeBg = "rgba(59, 130, 246, 0.15)";
+                                              } else if (rec.status === "PENDING" || rec.status === "PROCESSING") {
+                                                recBadgeColor = "#f59e0b";
+                                                recBadgeBg = "rgba(245, 158, 11, 0.15)";
+                                              } else if (rec.status === "FAILED") {
+                                                recBadgeColor = "#ef4444";
+                                                recBadgeBg = "rgba(239, 68, 68, 0.15)";
+                                              }
+
+                                              return (
+                                                <tr
+                                                  key={rec._id}
+                                                  style={{
+                                                    borderBottom: "1px solid rgba(255, 255, 255, 0.03)"
+                                                  }}
+                                                >
+                                                  <td style={{ padding: "8px" }}>
+                                                    <div style={{ fontWeight: "600", color: "var(--text-primary)" }}>{rName}</div>
+                                                    <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>{rEmail}</div>
+                                                  </td>
+                                                  <td style={{ padding: "8px", color: "var(--text-secondary)" }}>
+                                                    {rPhone}
+                                                  </td>
+                                                  <td style={{ padding: "8px" }}>
+                                                    <span
+                                                      style={{
+                                                        display: "inline-block",
+                                                        padding: "2px 6px",
+                                                        borderRadius: "4px",
+                                                        fontSize: "10.5px",
+                                                        fontWeight: "700",
+                                                        background: recBadgeBg,
+                                                        color: recBadgeColor
+                                                      }}
+                                                    >
+                                                      {rec.status}
+                                                    </span>
+                                                  </td>
+                                                  <td style={{ padding: "8px", color: "var(--text-secondary)" }}>
+                                                    {rec.preGeneratedAudioStatus === "READY"
+                                                      ? `Ready (${rec.audioDurationSeconds || 0}s)`
+                                                      : rec.preGeneratedAudioStatus || "Pending"}
+                                                  </td>
+                                                  <td style={{ padding: "8px", textAlign: "right", color: "var(--text-muted)", fontSize: "11px" }}>
+                                                    {rec.scheduledTime ? new Date(rec.scheduledTime).toLocaleTimeString() : "Now"}
+                                                  </td>
+                                                </tr>
+                                              );
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </div>
+
+                                      {/* Drawer Pagination & Summary Footer */}
+                                      <div
+                                        style={{
+                                          marginTop: "12px",
+                                          paddingTop: "10px",
+                                          borderTop: "1px solid var(--border-color)",
+                                          fontSize: "12px",
+                                          color: "var(--text-muted)",
+                                          display: "flex",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                          flexWrap: "wrap",
+                                          gap: "10px"
+                                        }}
+                                      >
+                                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                                          <span>
+                                            Showing <strong style={{ color: "var(--text-primary)" }}>{filteredRecipients.length === 0 ? 0 : startIdx + 1}–{endIdx}</strong> of{" "}
+                                            <strong style={{ color: "var(--text-primary)" }}>{filteredRecipients.length}</strong> students
+                                          </span>
+                                          {filteredRecipients.length !== totalStudents && (
+                                            <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                                              ({totalStudents} total in campaign)
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        {totalPages > 1 && (
+                                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                                            <button
+                                              type="button"
+                                              onClick={() => setBatchPage((p) => Math.max(p - 1, 1))}
+                                              disabled={safePage <= 1}
+                                              style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                                padding: "4px 10px",
+                                                borderRadius: "6px",
+                                                border: "1px solid var(--border-color)",
+                                                background: safePage <= 1 ? "transparent" : "rgba(255, 255, 255, 0.05)",
+                                                color: safePage <= 1 ? "var(--text-muted)" : "var(--text-primary)",
+                                                cursor: safePage <= 1 ? "not-allowed" : "pointer",
+                                                opacity: safePage <= 1 ? 0.4 : 1,
+                                                fontSize: "11.5px",
+                                                fontWeight: "600",
+                                                transition: "all 0.15s ease"
+                                              }}
+                                            >
+                                              <ChevronLeft size={13} /> Prev 20
+                                            </button>
+
+                                            {/* Page indicator pills */}
+                                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                                              <button
+                                                key={pageNum}
+                                                type="button"
+                                                onClick={() => setBatchPage(pageNum)}
+                                                style={{
+                                                  minWidth: "26px",
+                                                  height: "26px",
+                                                  padding: "0 6px",
+                                                  borderRadius: "6px",
+                                                  border: safePage === pageNum ? "1px solid var(--primary)" : "1px solid var(--border-color)",
+                                                  background: safePage === pageNum ? "var(--primary)" : "transparent",
+                                                  color: safePage === pageNum ? "var(--primary-foreground)" : "var(--text-secondary)",
+                                                  fontSize: "11px",
+                                                  fontWeight: safePage === pageNum ? "700" : "500",
+                                                  cursor: "pointer",
+                                                  transition: "all 0.15s ease"
+                                                }}
+                                              >
+                                                {pageNum}
+                                              </button>
+                                            ))}
+
+                                            <button
+                                              type="button"
+                                              onClick={() => setBatchPage((p) => Math.min(p + 1, totalPages))}
+                                              disabled={safePage >= totalPages}
+                                              style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                                padding: "4px 10px",
+                                                borderRadius: "6px",
+                                                border: "1px solid var(--border-color)",
+                                                background: safePage >= totalPages ? "transparent" : "rgba(255, 255, 255, 0.05)",
+                                                color: safePage >= totalPages ? "var(--text-muted)" : "var(--text-primary)",
+                                                cursor: safePage >= totalPages ? "not-allowed" : "pointer",
+                                                opacity: safePage >= totalPages ? 0.4 : 1,
+                                                fontSize: "11.5px",
+                                                fontWeight: "600",
+                                                transition: "all 0.15s ease"
+                                              }}
+                                            >
+                                              Next 20 <ChevronRight size={13} />
+                                            </button>
+                                          </div>
+                                        )}
+
+                                        <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                                          Batch ID: <code style={{ color: "var(--primary)" }}>{item.batchId}</code>
+                                        </span>
+                                      </div>
+                                    </>
+                                  );
+                                })()}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  }
+
+                  // 3. SINGLE STUDENT CALL ROW (Legacy & Individual Calls)
+                  const studentName = item.user?.fullName || item.user?.name || "Student";
+                  const studentEmail = item.user?.email || "";
 
                   return (
                     <tr
@@ -1858,25 +2682,57 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
                             : item.preGeneratedAudioStatus || "Pending"}
                         </span>
                       </td>
-                      <td style={{ padding: "12px", textAlign: "right" }}>
-                        {item.status === "PENDING" && (
-                          <button
-                            type="button"
-                            onClick={() => handleCancelSchedule(item._id)}
-                            style={{
-                              padding: "4px 8px",
-                              borderRadius: "6px",
-                              border: "1px solid rgba(239, 68, 68, 0.3)",
-                              background: "rgba(239, 68, 68, 0.1)",
-                              color: "#ef4444",
-                              fontSize: "11px",
-                              fontWeight: "600",
-                              cursor: "pointer"
-                            }}
-                          >
-                            Cancel
-                          </button>
-                        )}
+                      <td style={{ padding: "12px", textAlign: "right", whiteSpace: "nowrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "6px" }}>
+                          {item.status === "PENDING" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelSchedule(item._id)}
+                              style={{
+                                padding: "4px 8px",
+                                borderRadius: "6px",
+                                border: "1px solid rgba(239, 68, 68, 0.3)",
+                                background: "rgba(239, 68, 68, 0.1)",
+                                color: "#ef4444",
+                                fontSize: "11px",
+                                fontWeight: "600",
+                                cursor: "pointer"
+                              }}
+                            >
+                              Cancel
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              title="Re-call student (populate into form)"
+                              onClick={() => handleReCall(item)}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                padding: "4px 8px",
+                                borderRadius: "6px",
+                                border: "1px solid var(--border-color)",
+                                background: "rgba(255, 255, 255, 0.05)",
+                                color: "var(--text-primary)",
+                                fontSize: "11px",
+                                fontWeight: "600",
+                                cursor: "pointer",
+                                transition: "all 0.15s ease"
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.borderColor = "var(--primary)";
+                                e.currentTarget.style.color = "var(--primary)";
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.borderColor = "var(--border-color)";
+                                e.currentTarget.style.color = "var(--text-primary)";
+                              }}
+                            >
+                              <RefreshCw size={11} /> Re-call
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1886,6 +2742,244 @@ export default function AdminScheduleCallSection({ voiceSettings, onSettingsUpda
           </div>
         )}
       </div>
+
+      {/* CUSTOM RE-CALL POPUP MODAL CONTAINER */}
+      {recallModalItem && (
+        <div
+          onClick={() => !recallingInProgress && setRecallModalItem(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.75)",
+            backdropFilter: "blur(6px)",
+            zIndex: 99999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px"
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: "480px",
+              background: "var(--bg-card, #13141f)",
+              borderRadius: "16px",
+              border: "1px solid var(--border-color, rgba(255, 255, 255, 0.12))",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.6)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+              padding: "24px"
+            }}
+          >
+            {/* Modal Header */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <div
+                  style={{
+                    width: "38px",
+                    height: "38px",
+                    borderRadius: "10px",
+                    background: "rgba(99, 102, 241, 0.15)",
+                    color: "var(--primary)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}
+                >
+                  <PhoneCall size={18} />
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "700", color: "var(--text-primary)" }}>
+                    Re-call Student
+                  </h3>
+                  <p style={{ margin: "2px 0 0 0", fontSize: "12px", color: "var(--text-muted)" }}>
+                    Dispatch real-time AI voice reminder call
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => !recallingInProgress && setRecallModalItem(null)}
+                disabled={recallingInProgress}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "var(--text-muted)",
+                  cursor: "pointer",
+                  padding: "4px",
+                  display: "flex",
+                  alignItems: "center",
+                  borderRadius: "6px"
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Recipient Student Card */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                padding: "12px 14px",
+                borderRadius: "10px",
+                background: "var(--bg-input, rgba(255, 255, 255, 0.04))",
+                border: "1px solid var(--border-color)"
+              }}
+            >
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "var(--primary)",
+                  color: "var(--primary-foreground)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: "700",
+                  fontSize: "14px"
+                }}
+              >
+                {(recallModalItem.user?.fullName || recallModalItem.user?.name || "S").charAt(0).toUpperCase()}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: "700", fontSize: "14px", color: "var(--text-primary)" }}>
+                  {recallModalItem.user?.fullName || recallModalItem.user?.name || "Student"}
+                </div>
+                <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                  {recallModalItem.user?.email || "No email"}
+                  {recallModalItem.user?.phone ? ` • +91 ${recallModalItem.user.phone}` : ""}
+                </div>
+              </div>
+            </div>
+
+            {/* Call Meta & Spoken Message */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
+                <span style={{ color: "var(--text-muted)" }}>Call Title:</span>
+                <span style={{ fontWeight: "600", color: "var(--text-primary)" }}>
+                  {recallModalItem.taskTitle || "AI Voice Call"}
+                </span>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
+                <span style={{ color: "var(--text-muted)" }}>Voice & Language:</span>
+                <span style={{ fontWeight: "600", color: "var(--text-primary)" }}>
+                  {recallModalItem.voice || "Aoede"} ({recallModalItem.language === "hi" ? "Hindi" : recallModalItem.language === "en" ? "English" : "Auto"})
+                </span>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "11.5px", color: "var(--text-muted)", marginBottom: "4px" }}>
+                  Spoken Voice Message:
+                </label>
+                <div
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    background: "rgba(255, 255, 255, 0.03)",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-secondary)",
+                    fontSize: "12px",
+                    lineHeight: "1.5",
+                    maxHeight: "90px",
+                    overflowY: "auto"
+                  }}
+                >
+                  {recallModalItem.reminderAudioText || "Standard AI Voice study reminder message."}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                gap: "10px",
+                marginTop: "6px",
+                paddingTop: "14px",
+                borderTop: "1px solid var(--border-color)"
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => !recallingInProgress && setRecallModalItem(null)}
+                disabled={recallingInProgress}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--border-color)",
+                  background: "transparent",
+                  color: "var(--text-secondary)",
+                  fontSize: "12.5px",
+                  fontWeight: "600",
+                  cursor: "pointer"
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEditRecallInForm}
+                disabled={recallingInProgress}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--border-color)",
+                  background: "rgba(255, 255, 255, 0.05)",
+                  color: "var(--text-primary)",
+                  fontSize: "12.5px",
+                  fontWeight: "600",
+                  cursor: "pointer"
+                }}
+              >
+                Edit in Form
+              </button>
+
+              <button
+                type="button"
+                onClick={handleConfirmRecallImmediate}
+                disabled={recallingInProgress}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 16px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "var(--primary)",
+                  color: "var(--primary-foreground, #ffffff)",
+                  fontSize: "12.5px",
+                  fontWeight: "700",
+                  cursor: recallingInProgress ? "wait" : "pointer",
+                  boxShadow: "0 4px 14px rgba(0, 0, 0, 0.2)"
+                }}
+              >
+                {recallingInProgress ? (
+                  <>
+                    <RefreshCw size={13} className="animate-spin" />
+                    Calling...
+                  </>
+                ) : (
+                  <>
+                    <PhoneCall size={13} />
+                    Call Now
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

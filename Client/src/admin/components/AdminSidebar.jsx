@@ -36,8 +36,7 @@ const BOTTOM_NAV_ITEMS = [
   { to: "/admin/staff",          icon: Shield,        label: "Admin",               permission: "manage_staff" },
   { to: "/admin/banners",        icon: Image,         label: "Banners",             permission: "dashboard" },
   { to: "/admin/revenue",        icon: IndianRupee,   label: "Revenue",             permission: "superadmin" },
-  { to: "/admin/results",        icon: Trophy,        label: "Results",             permission: "manage_results" },
-  { to: "/admin/reports",        icon: LineChart,     label: "Reports",             permission: "view_reports" },
+  { to: "/admin/results",        icon: Trophy,        label: "Results",             permission: "manage_results", altPermission: "view_reports" },
   { to: "/admin/audit-log",      icon: FileText,      label: "Audit Log",           permission: "audit_logs" },
   { to: "/admin/tickets",        icon: LifeBuoy,      label: "Support Tickets",     permission: "support_tickets" },
   { to: "/admin/voice-settings", icon: Volume2,       label: "Voice Settings",      permission: "manage_roles" },
@@ -285,7 +284,7 @@ function AdminSidebar() {
           )}
 
           {/* Bottom navigation items (Users, Admin, Banners, Revenue, Results, etc.) */}
-          {BOTTOM_NAV_ITEMS.map(({ to, icon: Icon, label, permission }) => {
+          {BOTTOM_NAV_ITEMS.map(({ to, icon: Icon, label, permission, altPermission }) => {
             const isRevenue = to === "/admin/revenue";
             const isRevenueEnabled = import.meta.env.VITE_ENABLE_REVENUE_DASHBOARD !== "false";
             const effectiveRole = (
@@ -309,7 +308,7 @@ function AdminSidebar() {
 
             const canView = isRevenue 
               ? (isRevenueEnabled && isSuperAdmin)
-              : (hasPermission(permission) || effectiveRole === "admin" || isSuperAdmin);
+              : (hasPermission(permission) || (altPermission && hasPermission(altPermission)) || effectiveRole === "admin" || isSuperAdmin);
 
             return canView ? (
               <NavLink

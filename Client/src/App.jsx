@@ -636,11 +636,7 @@ function App() {
 
         <Route
           path="/admin/reports"
-          element={
-            <AdminRoute>
-              <Reports />
-            </AdminRoute>
-          }
+          element={<Navigate to="/admin/results?tab=reports" replace />}
         />
 
         <Route

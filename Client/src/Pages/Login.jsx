@@ -304,14 +304,14 @@ return (
                 <span className="label-icon-circle">
                   <Mail size={12} />
                 </span>
-                Email Address
+                Email or Mobile Number
               </label>
               <input
-                type="email"
+                type="text"
                 id="email"
                 name="email"
                 autoComplete="email"
-                placeholder="Enter your email"
+                placeholder="Enter your email or 10-digit mobile number"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
