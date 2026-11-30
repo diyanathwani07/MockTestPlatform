@@ -329,10 +329,22 @@ function Results() {
     return `${m}m ${s}s`;
   };
 
-  const handleExportCSV = (specificQuizName = null) => {
-    const listToExport = specificQuizName
-      ? results.filter(r => (r.quizTitle || r.subject || "Untitled Quiz") === specificQuizName)
-      : filteredResults;
+  const handleExportCSV = (specificQuizName = null, singleAttempt = null) => {
+    let listToExport = [];
+    let filename = "";
+
+    if (singleAttempt) {
+      listToExport = [singleAttempt];
+      const candName = (singleAttempt.userId?.fullName || "Candidate").replace(/[^a-zA-Z0-9_-]/g, '_');
+      const qName = (singleAttempt.quizTitle || singleAttempt.subject || "Quiz").replace(/[^a-zA-Z0-9_-]/g, '_');
+      filename = `PrepMark_${candName}_${qName}_Result`;
+    } else if (specificQuizName) {
+      listToExport = results.filter(r => (r.quizTitle || r.subject || "Untitled Quiz") === specificQuizName);
+      filename = `PrepMark_${specificQuizName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${listToExport.length}_Attempts`;
+    } else {
+      listToExport = filteredResults;
+      filename = `PrepMark_All_Test_Results_${new Date().toISOString().split("T")[0]}`;
+    }
 
     if (!listToExport || listToExport.length === 0) {
       alert("No test results available to export.");
@@ -373,10 +385,6 @@ function Results() {
         `"${dateStr}"`
       ];
     });
-
-    const filename = specificQuizName 
-      ? `PrepMark_${specificQuizName.replace(/[^a-zA-Z0-9_-]/g, '_')}_Report`
-      : `PrepMark_Test_Results_${new Date().toISOString().split("T")[0]}`;
 
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(row => row.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -516,10 +524,10 @@ function Results() {
                 onClick={() => handleExportCSV()}
                 className="btn-export" 
                 style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", cursor: "pointer" }}
-                title="Download current filtered test results (CSV)"
+                title="Download all filtered test results (CSV)"
               >
                 <Download size={16} />
-                Export Report
+                Export All Results
               </button>
             </div>
           </div>
@@ -614,19 +622,20 @@ function Results() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
                 {/* Header */}
-                <div className="top-perf-grid-header" style={{ display: 'grid', gridTemplateColumns: '0.8fr 3fr 3fr 2fr 2fr 2fr', padding: '0 16px 8px 16px', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '700', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div className="top-perf-grid-header" style={{ display: 'grid', gridTemplateColumns: '0.8fr 3fr 3fr 1.8fr 1.8fr 1.8fr 1.2fr', padding: '0 16px 8px 16px', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '700', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   <div>Rank</div>
                   <div>Student</div>
                   <div>Quiz</div>
                   <div>Score</div>
                   <div>Correct</div>
                   <div>Date</div>
+                  <div style={{ textAlign: "right" }}>Download</div>
                 </div>
                 {/* Rows */}
                 {topPerformers.map((p, idx) => {
                   const pct = p.total > 0 ? (p.score / p.total) * 100 : 0;
                   return (
-                    <div key={p._id} className="top-perf-grid-row" style={{ display: 'grid', gridTemplateColumns: '0.8fr 3fr 3fr 2fr 2fr 2fr', alignItems: 'center', padding: '12px 16px', borderBottom: idx === topPerformers.length - 1 ? 'none' : '1px solid var(--border-color)', fontSize: '13px', color: 'var(--text-primary)' }}>
+                    <div key={p._id} className="top-perf-grid-row" style={{ display: 'grid', gridTemplateColumns: '0.8fr 3fr 3fr 1.8fr 1.8fr 1.8fr 1.2fr', alignItems: 'center', padding: '12px 16px', borderBottom: idx === topPerformers.length - 1 ? 'none' : '1px solid var(--border-color)', fontSize: '13px', color: 'var(--text-primary)' }}>
                       <div><strong>{(perfPage - 1) * itemsPerPage + idx + 1}</strong></div>
                       <div className="user-cell">
                         <div className="avatar mobile-hide-avatar">{p.userId?.fullName?.charAt(0) || "?"}</div>
@@ -639,6 +648,28 @@ function Results() {
                       <div><span className={`score-badge ${getScoreBadgeClass(pct)}`}>{pct.toFixed(2)}%</span></div>
                       <div>{p.score} / {p.total}</div>
                       <div style={{ color: "var(--text-secondary)", fontSize: "12px" }}>{new Date(p.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-')}</div>
+                      <div style={{ textAlign: "right" }}>
+                        <button
+                          type="button"
+                          onClick={() => handleExportCSV(null, p)}
+                          title={`Download result for ${p.userId?.fullName || 'Student'}`}
+                          style={{
+                            background: "var(--bg-input)",
+                            border: "1px solid var(--border-color)",
+                            borderRadius: "6px",
+                            padding: "4px 8px",
+                            cursor: "pointer",
+                            color: "var(--primary)",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontSize: "11px",
+                            fontWeight: "700"
+                          }}
+                        >
+                          <Download size={12} /> CSV
+                        </button>
+                      </div>
                     </div>
                   );
                 })}

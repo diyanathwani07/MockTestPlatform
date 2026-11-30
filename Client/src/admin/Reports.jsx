@@ -120,8 +120,10 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
     setCurrentPage(1);
   }, [searchCandidate, searchQuiz, searchSubject]);
 
-  const handleExportCSV = () => {
-    if (!filteredResults || filteredResults.length === 0) {
+  const handleExportCSV = (singleAttempt = null) => {
+    const listToExport = singleAttempt ? [singleAttempt] : filteredResults;
+
+    if (!listToExport || listToExport.length === 0) {
       alert("No candidate reports available to export.");
       return;
     }
@@ -136,16 +138,16 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
       "Percentage",
       "Status",
       "Time Taken",
-      "Date"
+      "Date & Time"
     ];
 
-    const rows = filteredResults.map(r => {
+    const rows = listToExport.map(r => {
       const isPass = Number(r.percentage) >= 40 ? "PASS" : "FAIL";
       const candName = r.userId?.fullName || "Unknown Candidate";
       const candEmail = r.userId?.email || "";
       const quizName = r.quizId?.title || r.quizTitle || "Untitled Quiz";
       const subjName = r.quizId?.subject || r.subject || "General";
-      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-') : "N/A";
+      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : "N/A";
 
       return [
         `"${candName.replace(/"/g, '""')}"`,
@@ -161,12 +163,16 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
       ];
     });
 
+    const filename = singleAttempt
+      ? `PrepMark_${(singleAttempt.userId?.fullName || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_')}_${(singleAttempt.quizId?.title || singleAttempt.quizTitle || 'Quiz').replace(/[^a-zA-Z0-9_-]/g, '_')}`
+      : `PrepMark_Candidate_Reports_${new Date().toISOString().split("T")[0]}`;
+
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(row => row.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `PrepMark_Candidate_Reports_${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute("download", `${filename}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -241,9 +247,9 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
             boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
             height: "38px"
           }}
-          title="Export filtered reports to CSV"
+          title="Export all filtered reports to CSV"
         >
-          <Download size={13} /> Export CSV
+          <Download size={13} /> Export All (CSV)
         </button>
       </div>
 
@@ -260,6 +266,7 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
               <th>Time Taken</th>
               <th>Status</th>
               <th>Date</th>
+              <th style={{ textAlign: "right" }}>Download</th>
             </tr>
           </thead>
           <tbody>
@@ -302,13 +309,36 @@ export function ReportsView({ results: passedResults, loading: passedLoading }) 
                   <td style={{ color: "#a8a5bd", fontSize: "13px", whiteSpace: "nowrap" }}>
                     {new Date(r.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-')}
                   </td>
+
+                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => handleExportCSV(r)}
+                      title={`Download attempt report for ${r.userId?.fullName || 'Candidate'}`}
+                      style={{
+                        background: "var(--bg-input)",
+                        border: "1px solid var(--border-color)",
+                        borderRadius: "6px",
+                        padding: "4px 8px",
+                        cursor: "pointer",
+                        color: "var(--primary)",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        fontSize: "11px",
+                        fontWeight: "700"
+                      }}
+                    >
+                      <Download size={12} /> CSV
+                    </button>
+                  </td>
                 </tr>
               );
             })}
 
             {!loading && filteredResults.length === 0 && (
               <tr>
-                <td colSpan={8} className="rep-empty">No candidate records match your filter combination.</td>
+                <td colSpan={9} className="rep-empty">No candidate records match your filter combination.</td>
               </tr>
             )}
           </tbody>
