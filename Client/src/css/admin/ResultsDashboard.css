@@ -401,6 +401,104 @@
 .score-badge.average { color: #F59E0B; }
 .score-badge.poor { color: #EF4444; }
 
+/* ── Top Performers Table Grid ── */
+.top-perf-grid-header,
+.top-perf-grid-row {
+  display: grid;
+  grid-template-columns: 38px minmax(130px, 1.8fr) minmax(110px, 1.4fr) 80px 70px 90px 75px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+
+.top-perf-grid-header {
+  padding: 0 16px 10px 16px;
+  border-bottom: 1.5px solid var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.top-perf-grid-row {
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: background-color 0.15s ease;
+}
+
+.top-perf-grid-row:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.top-perf-grid-row:last-child {
+  border-bottom: none;
+}
+
+/* ── Results by Quiz Table Grid ── */
+.quiz-stats-grid-header,
+.quiz-stats-grid-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 2fr) 65px 80px 70px 70px 70px 75px;
+  column-gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+
+.quiz-stats-grid-header {
+  padding: 0 16px 10px 16px;
+  border-bottom: 1.5px solid var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quiz-stats-grid-row {
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: background-color 0.15s ease;
+}
+
+.quiz-stats-grid-row:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.quiz-stats-grid-row:last-child {
+  border-bottom: none;
+}
+
+/* ── Table Action Pill Button ── */
+.table-action-pill-btn {
+  background: rgba(110, 63, 243, 0.08);
+  border: 1px solid rgba(110, 63, 243, 0.25);
+  border-radius: 100px;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.table-action-pill-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground, #ffffff);
+  box-shadow: 0 2px 6px rgba(110, 63, 243, 0.3);
+  transform: translateY(-1px);
+}
+
 /* ==========================================================================
    RESPONSIVE DESIGN & ACCESSIBILITY UPGRADES
    ========================================================================== */
@@ -595,26 +693,26 @@
     display: none !important;
   }
 
-  /* ── Top Performers: compact 6-column to mobile-friendly layout ── */
+  /* ── Top Performers: 7-column layout with scroll wrapper ── */
   .top-perf-grid-header,
   .top-perf-grid-row {
-    grid-template-columns: 0.5fr 2.5fr 2.5fr 1.5fr 1.5fr 1.5fr !important;
+    grid-template-columns: 32px 140px 120px 75px 65px 85px 70px !important;
     padding: 8px 10px !important;
     font-size: 11px !important;
-    gap: 4px;
+    column-gap: 8px !important;
   }
 
   .top-perf-grid-header {
     font-size: 9px !important;
   }
 
-  /* ── Results by Quiz: proper proportional columns ── */
+  /* ── Results by Quiz: 7-column layout with scroll wrapper ── */
   .quiz-stats-grid-header,
   .quiz-stats-grid-row {
-    grid-template-columns: 2.5fr 1.2fr 1.2fr 1.2fr 1.2fr 1fr !important;
+    grid-template-columns: 140px 65px 75px 65px 65px 65px 70px !important;
     padding: 8px 10px !important;
     font-size: 11px !important;
-    gap: 2px;
+    column-gap: 8px !important;
   }
 
   .quiz-stats-grid-header {
