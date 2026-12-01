@@ -296,7 +296,7 @@ export default function MobileProfileFlow({
               <MenuItem 
                 icon={<Info size={18} />} 
                 title="About Us" 
-                subtitle="Learn more about PrepMark" 
+                subtitle="Learn more about PrepMarks" 
                 onClick={() => setActiveScreen("about")} 
               />
             </div>
@@ -341,7 +341,7 @@ export default function MobileProfileFlow({
                 <MenuItem 
                   icon={<Info size={18} />} 
                   title="About Us" 
-                  subtitle="Learn more about PrepMark" 
+                  subtitle="Learn more about PrepMarks" 
                   onClick={() => setActiveScreen("about")} 
                 />
               </div>
@@ -1454,7 +1454,7 @@ export default function MobileProfileFlow({
           </h2>
 
           <p style={{ fontSize: "14px", lineHeight: "1.7", color: "var(--text-primary, #ffffff)", margin: "0 0 12px 0", fontWeight: "500" }}>
-            PrepMark helps you prepare for all competitive exams. We are dedicated to providing the best mock tests for real progress.
+            PrepMarks helps you prepare for all competitive exams. We are dedicated to providing the best mock tests for real progress.
           </p>
 
           <p style={{ fontSize: "14px", lineHeight: "1.7", color: "var(--text-secondary, #cbd5e1)", margin: "0 0 20px 0" }}>
@@ -1463,7 +1463,7 @@ export default function MobileProfileFlow({
 
           <div style={{ margin: "0 0 18px 0" }}>
             <h4 style={{ fontSize: "15px", fontWeight: "700", color: "var(--violet, #8b5cf6)", margin: "0 0 10px 0" }}>
-              PrepMark YouTube channel में आपको मिलेगा:
+              PrepMarks YouTube channel में आपको मिलेगा:
             </h4>
             <a 
               href="https://www.youtube.com/@teachingpariksha" 
@@ -1501,7 +1501,7 @@ export default function MobileProfileFlow({
               <strong>Quality Live Classes</strong> for CTET, UPTET, REET, DSSSB, KVS, BPSC Bihar Teacher और अन्य Teaching Exams की लाइव Classes.
             </li>
             <li>
-              PrepMark Members की <strong>Expert Guidance</strong> से आपको मिलेगी, आपकी Preparation में मदद!
+              PrepMarks Members की <strong>Expert Guidance</strong> से आपको मिलेगी, आपकी Preparation में मदद!
             </li>
             <li>
               हर Teaching Exam Analysis और Expected Cut-off !

@@ -1763,11 +1763,51 @@ const startQuizAttempt = async (req, res) => {
   }
 };
 
+// @route   GET /api/quizzes/:id/share-link
+// @access  Private (Admin only)
+const getQuizShareLink = async (req, res) => {
+  try {
+    const mongoose = require("mongoose");
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid quiz ID." });
+    }
+
+    const quiz = await Quiz.findById(id).select("title status published isDeleted scheduledDate unpublishDate");
+    if (!quiz || quiz.isDeleted) {
+      return res.status(404).json({ success: false, message: "Quiz not found." });
+    }
+
+    const now = new Date();
+    const isPublished = quiz.published === true || quiz.status === "Published";
+    if (!isPublished) {
+      return res.status(400).json({ success: false, message: "Only published quizzes can be shared." });
+    }
+    if (quiz.scheduledDate && now < new Date(quiz.scheduledDate)) {
+      return res.status(400).json({ success: false, message: "Scheduled quizzes cannot be shared before their start time." });
+    }
+    if (quiz.unpublishDate && now >= new Date(quiz.unpublishDate)) {
+      return res.status(400).json({ success: false, message: "Expired quizzes cannot be shared." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      quizId: quiz._id,
+      title: quiz.title,
+    });
+  } catch (error) {
+    console.error("Get Quiz Share Link Error:", error);
+    return res.status(500).json({ success: false, message: "Failed to validate quiz share link." });
+  }
+};
+
 module.exports = {
   getQuizSuggestions,
   createQuiz,
   getQuizzes,
   getQuizById,
+  getQuizShareLink,
   startQuizAttempt,
   updateQuiz,
   deleteQuiz,

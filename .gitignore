@@ -48,3 +48,6 @@ replace_*.js
 migrate_*.js
 test_*.js
 *REPORT*.md
+
+# Local technical documentation (kept local, excluded from Git)
+docs/

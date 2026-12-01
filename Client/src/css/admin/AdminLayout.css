@@ -958,8 +958,9 @@ body.dark-mode .mobile-sidebar-toggle {
     width: 100% !important;
   }
 
-  /* Redundant sidebar button inside navbar hidden on mobile */
-  .navbar-sidebar-toggle-btn {
+  /* Redundant sidebar button inside navbar & collapse toggle hidden on mobile */
+  .navbar-sidebar-toggle-btn,
+  .sidebar-collapse-btn {
     display: none !important;
   }
 

@@ -11,6 +11,7 @@ import MoveQuizModal from "./MoveQuizModal";
 import AppXCourseEditorModal from "./AppXCourseEditorModal";
 import CourseAnalyticsModal from "./CourseAnalyticsModal";
 import RecycleBinDrawer from "./RecycleBinDrawer";
+import ShareQuizModal from "./ShareQuizModal";
 
 export default function QuizExplorerWorkspace({
   baseUrl = "",
@@ -50,12 +51,50 @@ export default function QuizExplorerWorkspace({
   const [analyticsModal, setAnalyticsModal] = useState({ isOpen: false, folderId: null, folderTitle: "" });
   const [recycleBinOpen, setRecycleBinOpen] = useState(false);
   const [moveModal, setMoveModal] = useState({ isOpen: false, itemIds: [], itemType: "quiz" });
+  const [shareModal, setShareModal] = useState({ isOpen: false, title: "", shareUrl: "", loading: false, error: null });
   const [toast, setToast] = useState(null); // { text, type: "success" | "error" }
   const [isDraggingOverEmpty, setIsDraggingOverEmpty] = useState(false);
 
   const showToast = (text, type = "success") => {
     setToast({ text, type });
     setTimeout(() => setToast(null), 3500);
+  };
+
+  const handleShareQuiz = async (quiz) => {
+    if (!quiz?._id) return;
+    setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: true, error: null });
+    try {
+      const res = await axios.get(`${baseUrl}/api/quizzes/${quiz._id}/share-link`, getAuthHeaders());
+      const quizId = res.data?.quizId || quiz._id;
+      const title = res.data?.title || quiz.title || "Mock Test";
+      const shareUrl = `${window.location.origin}/start-test?quizId=${quizId}`;
+      setShareModal({ isOpen: true, title, shareUrl, loading: false, error: null });
+    } catch (err) {
+      if (err.response?.status === 404 && !err.response?.data?.message) {
+        try {
+          const fallbackRes = await axios.get(`${baseUrl}/api/quizzes/${quiz._id}`, getAuthHeaders());
+          const q = fallbackRes.data;
+          if (!q || q.isDeleted || !(q.published === true || q.status === "Published")) {
+            setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: "Only published quizzes can be shared." });
+            return;
+          }
+          const nowTs = Date.now();
+          if ((q.scheduledDate && new Date(q.scheduledDate).getTime() > nowTs) || (q.unpublishDate && new Date(q.unpublishDate).getTime() <= nowTs)) {
+            setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: "This quiz is scheduled or expired and cannot be shared right now." });
+            return;
+          }
+          const shareUrl = `${window.location.origin}/start-test?quizId=${q._id || quiz._id}`;
+          setShareModal({ isOpen: true, title: q.title || quiz.title || "Mock Test", shareUrl, loading: false, error: null });
+          return;
+        } catch (fallbackErr) {
+          const fallbackMsg = fallbackErr.response?.data?.message || "Failed to generate shareable test link.";
+          setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: fallbackMsg });
+          return;
+        }
+      }
+      const msg = err.response?.data?.message || "Failed to generate shareable test link.";
+      setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: msg });
+    }
   };
 
   const getAuthHeaders = () => {
@@ -638,6 +677,7 @@ export default function QuizExplorerWorkspace({
               onDuplicateQuiz={onDuplicateQuiz}
               onDeleteQuiz={onDeleteQuiz}
               onTogglePublish={handleTogglePublish}
+              onShareQuiz={handleShareQuiz}
             />
           )}
 
@@ -697,6 +737,7 @@ export default function QuizExplorerWorkspace({
           onMoveQuiz={(id) => setMoveModal({ isOpen: true, itemIds: [id], itemType: "quiz" })}
           onDuplicateQuiz={onDuplicateQuiz}
           onDeleteQuiz={onDeleteQuiz}
+          onShareQuiz={handleShareQuiz}
           onSortChange={handleSortChange}
           onReorderItems={handleReorderItems}
           onBulkMove={handleBulkMove}
@@ -766,6 +807,16 @@ export default function QuizExplorerWorkspace({
           showToast("Restored quiz from recycle bin.");
         }}
         baseUrl={baseUrl}
+      />
+
+      {/* Admin Share Test Link Modal */}
+      <ShareQuizModal
+        isOpen={shareModal.isOpen}
+        onClose={() => setShareModal({ isOpen: false, title: "", shareUrl: "", loading: false, error: null })}
+        title={shareModal.title}
+        shareUrl={shareModal.shareUrl}
+        loading={shareModal.loading}
+        error={shareModal.error}
       />
     </div>
   );

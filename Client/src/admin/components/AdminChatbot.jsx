@@ -14,7 +14,7 @@ const AdminChatbot = () => {
     const saved = sessionStorage.getItem("adminChatMessages");
     if (saved) return JSON.parse(saved);
     return [
-      { sender: "bot", text: "Hello Admin! I'm your PrepMark Assistant. Ask me about PrepMark or tell me where you'd like to go (e.g., 'Where is Voice Settings?', 'Take me to quizzes', or 'What is PrepMark?')." }
+      { sender: "bot", text: "Hello Admin! I'm your PrepMarks Assistant. Ask me about PrepMarks or tell me where you'd like to go (e.g., 'Where is Voice Settings?', 'Take me to quizzes', or 'What is PrepMarks?')." }
     ];
   });
 
@@ -206,7 +206,7 @@ function getAdminLocalFallback(query) {
   }
   if (q.includes("prepmark") || q.includes("about platform") || q.includes("what is prepmark")) {
     return {
-      text: "PrepMark is an advanced AI-powered online examination and learning platform featuring multi-section modular assessments, live examinations, question banks, flashcards, AI subscription plans, voice reading, and student analytics.",
+      text: "PrepMarks is an advanced AI-powered online examination and learning platform featuring multi-section modular assessments, live examinations, question banks, flashcards, AI subscription plans, voice reading, and student analytics.",
       navigateTo: null
     };
   }

@@ -40,7 +40,7 @@ export default function LockedResourceModal({ isOpen, onClose, resource, examSer
         <p className="sl-locked-desc">
           {isPremiumLocked ? (
             <>
-              <strong>"{resource.title}"</strong> is exclusive to PrepMark Premium members. 
+              <strong>"{resource.title}"</strong> is exclusive to PrepMarks Premium members. 
               Upgrade your subscription to get unlimited access to all curated notes, formula sheets, and past question breakdowns.
             </>
           ) : (

@@ -309,8 +309,9 @@ function LiveExamLobby() {
   if (loading) {
     return (
       <div className="live-exam-page" style={{ alignItems: "center", justifyContent: "center" }}>
-        <div className="loader" style={{ width: "42px", height: "42px", border: "4px solid var(--primary, #7c3aed)", borderBottomColor: "transparent", borderRadius: "50%", animation: "rotation 1s linear infinite" }}></div>
-        <p style={{ marginTop: "16px", color: "var(--text-secondary)", fontSize: "14px" }}>Entering examination lobby...</p>
+        <Logo size="medium" />
+        <div className="loader" style={{ marginTop: "18px", width: "36px", height: "36px", border: "4px solid var(--primary, #7c3aed)", borderBottomColor: "transparent", borderRadius: "50%", animation: "rotation 1s linear infinite" }}></div>
+        <p style={{ marginTop: "14px", color: "var(--text-secondary)", fontSize: "14px" }}>Entering examination lobby...</p>
       </div>
     );
   }
@@ -391,7 +392,7 @@ function LiveExamLobby() {
           <div className="live-signin-banner" style={{ background: "rgba(124, 58, 237, 0.12)", border: "1.5px solid var(--primary)", borderRadius: "14px", padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", marginBottom: "20px" }}>
             <div>
               <div style={{ fontSize: "14px", fontWeight: "700", color: "var(--text-primary)" }}>Sign in required</div>
-              <div style={{ fontSize: "13px", color: "var(--text-secondary)" }}>Please log in to your PrepMark account to record your attendance and begin.</div>
+              <div style={{ fontSize: "13px", color: "var(--text-secondary)" }}>Please log in to your PrepMarks account to record your attendance and begin.</div>
             </div>
             <Link
               to={`/login?redirect=/live-exam/${slugOrToken}`}

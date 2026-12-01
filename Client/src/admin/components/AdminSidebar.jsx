@@ -21,41 +21,41 @@ const TOP_NAV_ITEMS = [
 
 // Items under "Create Quiz" expandable section
 const CREATE_QUIZ_CHILDREN = [
-  { to: "/admin/create-quiz",    icon: PlusCircle,    label: "Create Quiz",       permission: "edit_quiz" },
-  { to: "/admin/manage-quizzes", icon: ClipboardList, label: "Manage Quizzes",    permission: "edit_quiz" },
-  { to: "/admin/live-exams",     icon: Radio,         label: "Live Examinations", permission: "edit_quiz" },
-  { to: "/admin/exams",          icon: Layers,        label: "Manage Exams",      permission: "edit_quiz" },
-  { to: "/admin/practice",       icon: BookOpen,      label: "Practice Modules",  permission: "manage_practice_tests" },
-  { to: "/admin/flashcards",     icon: Layers,        label: "Flashcards",        permission: "edit_quiz" },
-  { to: "/admin/questions",      icon: HelpCircle,    label: "Questions",         permission: "manage_questions" },
+  { to: "/admin/create-quiz", icon: PlusCircle, label: "Create Quiz", permission: "edit_quiz" },
+  { to: "/admin/manage-quizzes", icon: ClipboardList, label: "Manage Quizzes", permission: "edit_quiz" },
+  { to: "/admin/live-exams", icon: Radio, label: "Live Examinations", permission: "edit_quiz" },
+  { to: "/admin/exams", icon: Layers, label: "Manage Exams", permission: "edit_quiz" },
+  { to: "/admin/practice", icon: BookOpen, label: "Practice Modules", permission: "manage_practice_tests" },
+  { to: "/admin/flashcards", icon: Layers, label: "Flashcards", permission: "edit_quiz" },
+  { to: "/admin/questions", icon: HelpCircle, label: "Questions", permission: "manage_questions" },
 ];
 
 // Navigation items following the expandable group (unchanged)
 const BOTTOM_NAV_ITEMS = [
-  { to: "/admin/students",       icon: Users,         label: "Users",               permission: "manage_students" },
-  { to: "/admin/staff",          icon: Shield,        label: "Admin",               permission: "manage_staff" },
-  { to: "/admin/banners",        icon: Image,         label: "Banners",             permission: "dashboard" },
-  { to: "/admin/revenue",        icon: IndianRupee,   label: "Revenue",             permission: "superadmin" },
-  { to: "/admin/results",        icon: Trophy,        label: "Results",             permission: "manage_results", altPermission: "view_reports" },
-  { to: "/admin/audit-log",      icon: FileText,      label: "Audit Log",           permission: "audit_logs" },
-  { to: "/admin/tickets",        icon: LifeBuoy,      label: "Support Tickets",     permission: "support_tickets" },
-  { to: "/admin/voice-settings", icon: Volume2,       label: "Voice Settings",      permission: "manage_roles" },
-  { to: "/admin/roles",          icon: Shield,        label: "Roles & Permissions", permission: "manage_roles" },
+  { to: "/admin/students", icon: Users, label: "Users", permission: "manage_students" },
+  { to: "/admin/staff", icon: Shield, label: "Admin", permission: "manage_staff" },
+  { to: "/admin/banners", icon: Image, label: "Banners", permission: "dashboard" },
+  { to: "/admin/revenue", icon: IndianRupee, label: "Revenue", permission: "superadmin" },
+  { to: "/admin/results", icon: Trophy, label: "Results", permission: "manage_results", altPermission: "view_reports" },
+  { to: "/admin/audit-log", icon: FileText, label: "Audit Log", permission: "audit_logs" },
+  { to: "/admin/tickets", icon: LifeBuoy, label: "Support Tickets", permission: "support_tickets" },
+  { to: "/admin/voice-settings", icon: Volume2, label: "Voice Settings", permission: "manage_roles" },
+  { to: "/admin/roles", icon: Shield, label: "Roles & Permissions", permission: "manage_roles" },
 ];
 
 // Helper to determine if current path belongs to Create Quiz or any of its children
 const isChildRouteActive = (pathname) => {
-  return CREATE_QUIZ_CHILDREN.some(child => 
+  return CREATE_QUIZ_CHILDREN.some(child =>
     pathname === child.to || pathname.startsWith(child.to + "/")
-  ) || pathname.startsWith("/admin/create-quiz") 
-    || pathname.startsWith("/admin/edit-quiz") 
+  ) || pathname.startsWith("/admin/create-quiz")
+    || pathname.startsWith("/admin/edit-quiz")
     || pathname.startsWith("/admin/quizzes")
-    || pathname.startsWith("/admin/create-practice") 
+    || pathname.startsWith("/admin/create-practice")
     || pathname.startsWith("/admin/edit-practice");
 };
 
 function AdminSidebar() {
-  const { collapsed, toggleSidebarCollapse, mobileOpen: isOpen, setMobileOpen: setIsOpen } = useSidebar();
+  const { collapsed, toggleSidebarCollapse, isMobile, mobileOpen: isOpen, setMobileOpen: setIsOpen } = useSidebar();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const { hasPermission, logout, role, user } = useAuth();
   const navigate = useNavigate();
@@ -103,9 +103,9 @@ function AdminSidebar() {
     <>
       {/* Mobile Toggle Button (only on screens <= 767px and only when closed) */}
       {!isOpen && (
-        <button 
-          className="mobile-sidebar-toggle" 
-          onClick={() => setIsOpen(true)} 
+        <button
+          className="mobile-sidebar-toggle"
+          onClick={() => setIsOpen(true)}
           aria-label="Open Navigation Sidebar"
         >
           <Menu size={22} />
@@ -114,17 +114,17 @@ function AdminSidebar() {
       {isOpen && <div className="sidebar-overlay" onClick={() => setIsOpen(false)} />}
 
       <aside className={`admin-sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`} style={{ position: "relative", overflow: "hidden" }}>
-        <div 
-          className="sidebar-logo" 
-          style={{ 
-            display: "flex", 
-            justifyContent: collapsed ? "center" : "flex-start", 
-            alignItems: "center", 
+        <div
+          className="sidebar-logo"
+          style={{
+            display: "flex",
+            justifyContent: collapsed ? "center" : "flex-start",
+            alignItems: "center",
             gap: "12px",
-            padding: collapsed ? "0" : "0 16px", 
-            position: "relative", 
-            zIndex: 2, 
-            height: "64px" 
+            padding: collapsed ? "0" : "0 16px",
+            position: "relative",
+            zIndex: 2,
+            height: "64px"
           }}
         >
           {collapsed ? (
@@ -160,41 +160,43 @@ function AdminSidebar() {
             </button>
           ) : (
             <>
-              {/* Sidebar collapse/toggle button shifted to left side */}
-              <button
-                onClick={() => {
-                  if (isOpen) setIsOpen(false);
-                  toggleSidebarCollapse();
-                }}
-                title={isOpen ? "Close Sidebar" : "Collapse Sidebar (Ctrl+B)"}
-                aria-label={isOpen ? "Close Sidebar" : "Collapse Sidebar"}
-                className="sidebar-collapse-btn"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border-color, rgba(255,255,255,0.12))",
-                  background: "transparent",
-                  color: "var(--text-secondary)",
-                  cursor: "pointer",
-                  transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                  padding: 0,
-                  flexShrink: 0
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "var(--bg-card-hover, rgba(255,255,255,0.1))";
-                  e.currentTarget.style.color = "var(--text-primary)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "var(--text-secondary)";
-                }}
-              >
-                <PanelLeftClose size={18} style={{ stroke: "currentColor" }} />
-              </button>
+              {/* Sidebar collapse/toggle button shifted to left side (desktop only) */}
+              {!isMobile && (
+                <button
+                  onClick={() => {
+                    if (isOpen) setIsOpen(false);
+                    toggleSidebarCollapse();
+                  }}
+                  title={isOpen ? "Close Sidebar" : "Collapse Sidebar (Ctrl+B)"}
+                  aria-label={isOpen ? "Close Sidebar" : "Collapse Sidebar"}
+                  className="sidebar-collapse-btn"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border-color, rgba(255,255,255,0.12))",
+                    background: "transparent",
+                    color: "var(--text-secondary)",
+                    cursor: "pointer",
+                    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+                    padding: 0,
+                    flexShrink: 0
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "var(--bg-card-hover, rgba(255,255,255,0.1))";
+                    e.currentTarget.style.color = "var(--text-primary)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.color = "var(--text-secondary)";
+                  }}
+                >
+                  <PanelLeftClose size={18} style={{ stroke: "currentColor" }} />
+                </button>
+              )}
 
               <Logo />
             </>
@@ -249,18 +251,18 @@ function AdminSidebar() {
                       const isItemActive = location.pathname === to || (
                         to === "/admin/create-quiz" && (location.pathname.startsWith("/admin/create-quiz"))
                       ) || (
-                        to === "/admin/exams" && location.pathname.startsWith("/admin/exams")
-                      ) || (
-                        to === "/admin/practice" && (location.pathname.startsWith("/admin/create-practice") || location.pathname.startsWith("/admin/edit-practice"))
-                      ) || (
-                        to === "/admin/manage-quizzes" && (location.pathname.startsWith("/admin/edit-quiz") || location.pathname.startsWith("/admin/quizzes"))
-                      ) || (
-                        to === "/admin/flashcards" && location.pathname.startsWith("/admin/flashcards")
-                      ) || (
-                        to === "/admin/questions" && location.pathname.startsWith("/admin/questions")
-                      ) || (
-                        to === "/admin/live-exams" && location.pathname.startsWith("/admin/live-exams")
-                      );
+                          to === "/admin/exams" && location.pathname.startsWith("/admin/exams")
+                        ) || (
+                          to === "/admin/practice" && (location.pathname.startsWith("/admin/create-practice") || location.pathname.startsWith("/admin/edit-practice"))
+                        ) || (
+                          to === "/admin/manage-quizzes" && (location.pathname.startsWith("/admin/edit-quiz") || location.pathname.startsWith("/admin/quizzes"))
+                        ) || (
+                          to === "/admin/flashcards" && location.pathname.startsWith("/admin/flashcards")
+                        ) || (
+                          to === "/admin/questions" && location.pathname.startsWith("/admin/questions")
+                        ) || (
+                          to === "/admin/live-exams" && location.pathname.startsWith("/admin/live-exams")
+                        );
 
                       return (
                         <NavLink
@@ -288,15 +290,15 @@ function AdminSidebar() {
             const isRevenue = to === "/admin/revenue";
             const isRevenueEnabled = import.meta.env.VITE_ENABLE_REVENUE_DASHBOARD !== "false";
             const effectiveRole = (
-              role || 
-              user?.role || 
+              role ||
+              user?.role ||
               (() => {
                 try {
                   return JSON.parse(localStorage.getItem("user") || "{}")?.role;
                 } catch {
                   return localStorage.getItem("role");
                 }
-              })() || 
+              })() ||
               ""
             ).toLowerCase().trim();
             const isSuperAdmin = effectiveRole === "superadmin";
@@ -306,7 +308,7 @@ function AdminSidebar() {
               return null;
             }
 
-            const canView = isRevenue 
+            const canView = isRevenue
               ? (isRevenueEnabled && isSuperAdmin)
               : (hasPermission(permission) || (altPermission && hasPermission(altPermission)) || effectiveRole === "admin" || isSuperAdmin);
 
@@ -325,21 +327,21 @@ function AdminSidebar() {
               </NavLink>
             ) : null;
           })}
-          
-          <button 
-            aria-label="Customize theme" 
-            onClick={() => { toggleThemePicker(); setIsOpen(false); }} 
-            className="sidebar-link" 
+
+          <button
+            aria-label="Customize theme"
+            onClick={() => { toggleThemePicker(); setIsOpen(false); }}
+            className="sidebar-link"
             style={{ marginTop: "auto", borderRadius: "12px", border: "none", background: "transparent", cursor: "pointer", width: "100%", textAlign: "left" }}
           >
             <Palette size={20} className="sidebar-icon" />
             <span>Theme</span>
           </button>
-          
-          <button 
-            onClick={() => setShowLogoutConfirm(true)} 
-            className="sidebar-link logout-btn" 
-            style={{ 
+
+          <button
+            onClick={() => setShowLogoutConfirm(true)}
+            className="sidebar-link logout-btn"
+            style={{
               borderRadius: "12px",
               border: "none",
               background: "transparent",
@@ -392,7 +394,7 @@ function AdminSidebar() {
             }}>
               <LogOut size={28} />
             </div>
-            
+
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <h3 style={{ margin: 0, fontSize: "20px", fontWeight: "700", color: "var(--text-primary)" }}>Log Out?</h3>
               <p style={{ margin: 0, fontSize: "14px", color: "var(--text-muted)", lineHeight: "1.5" }}>

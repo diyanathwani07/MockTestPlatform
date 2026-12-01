@@ -8,6 +8,7 @@ const {
   createQuiz,
   getQuizzes,
   getQuizById,
+  getQuizShareLink,
   startQuizAttempt,
   updateQuiz,
   deleteQuiz,
@@ -75,6 +76,7 @@ router.delete("/custom/:id", protect, deleteCustomQuiz);
 
 // Public/general quiz listing
 router.get("/", optionalProtect, getQuizzes);
+router.get("/:id/share-link", protect, adminOnly, getQuizShareLink);
 router.get("/:id", protect, getQuizById);
 router.post("/:id/start-attempt", protect, startQuizAttempt);
 router.post("/:id/submit", protect, submitQuiz);

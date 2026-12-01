@@ -1,6 +1,6 @@
-# PrepMark - Mock Tests & Preparation Platform
+# PrepMarks - Mock Tests & Preparation Platform
 
-> PrepMark is an interactive test preparation platform offering mock exams, timed practice tests, custom quiz creation, and real-time performance analytics for students preparing for competitive examinations.
+> PrepMarks is an interactive test preparation platform offering mock exams, timed practice tests, custom quiz creation, and real-time performance analytics for students preparing for competitive examinations.
 
 ## Core Features
 - [Mock Tests](https://prepmark.vercel.app/dashboard/exams): Full-length mock test series with instant scoring and detailed question solutions.

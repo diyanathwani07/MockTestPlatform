@@ -1,11 +1,11 @@
 {
   "$schema": "https://agenticresourcediscovery.org/spec/v1/schema.json",
-  "name": "PrepMark",
+  "name": "PrepMarks",
   "description": "Comprehensive mock examination, live test series, and adaptive learning platform for competitive and teaching exams.",
   "version": "1.0.0",
   "documentation": "https://prepmark.vercel.app/llms.txt",
   "provider": {
-    "name": "PrepMark",
+    "name": "PrepMarks",
     "url": "https://prepmark.vercel.app"
   },
   "resources": [

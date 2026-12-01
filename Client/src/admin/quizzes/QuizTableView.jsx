@@ -15,7 +15,8 @@ import {
   BarChart3,
   Download,
   BookOpen,
-  FileText
+  FileText,
+  Share2
 } from "lucide-react";
 
 export default function QuizTableView({
@@ -35,7 +36,8 @@ export default function QuizTableView({
   onTogglePublish,
   onCloneFolder,
   onViewAnalytics,
-  onExportFolder
+  onExportFolder,
+  onShareQuiz
 }) {
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [menuPosition, setMenuPosition] = useState(null);
@@ -345,9 +347,8 @@ export default function QuizTableView({
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`text-sm font-bold transition-colors ${
-                              isFolder ? "group-hover:text-primary" : ""
-                            }`}
+                            className={`text-sm font-bold transition-colors ${isFolder ? "group-hover:text-primary" : ""
+                              }`}
                             style={{ color: "var(--text-primary)", lineHeight: 1.35 }}
                           >
                             {item.title}
@@ -739,6 +740,33 @@ export default function QuizTableView({
                   <Copy size={14} style={{ color: "#10b981" }} />
                   <span>Duplicate</span>
                 </button>
+
+                {onShareQuiz &&
+                  !activeItem.isDeleted &&
+                  (activeItem.status === "Published" || activeItem.published) &&
+                  (!activeItem.scheduledDate || new Date(activeItem.scheduledDate).getTime() <= Date.now()) &&
+                  (!activeItem.unpublishDate || new Date(activeItem.unpublishDate).getTime() > Date.now()) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveMenuId(null);
+                        setMenuPosition(null);
+                        onShareQuiz(activeItem);
+                      }}
+                      className="w-full text-xs font-medium flex items-center gap-2.5 border-none bg-transparent cursor-pointer text-left transition-colors"
+                      style={{
+                        padding: "8px 12px",
+                        borderRadius: "7px",
+                        color: "var(--text-primary)",
+                        margin: "1px 0"
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--bg-input, rgba(255, 255, 255, 0.08))")}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                    >
+                      <Share2 size={14} style={{ color: "#8b5cf6" }} />
+                      <span>Share Test</span>
+                    </button>
+                  )}
 
                 <div style={{ height: "1px", margin: "4px 8px", backgroundColor: "var(--border-color, #333333)" }} />
 

@@ -120,7 +120,7 @@ function App() {
       <NavigationProgress />
       <GlobalBackButtonHandler />
       <SocketProvider>
-        <Suspense fallback={<div style={{ display: 'flex', height: '100vh', width: '100vw', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-main, #0B0A10)' }}><div className="loader" style={{ width: '48px', height: '48px', border: '5px solid #4A358A', borderBottomColor: 'transparent', borderRadius: '50%', display: 'inline-block', boxSizing: 'border-box', animation: 'rotation 1s linear infinite' }}></div><style>{`@keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style></div>}>
+        <Suspense fallback={<div style={{ display: 'flex', flexDirection: 'column', gap: '18px', height: '100vh', width: '100vw', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-page, var(--bg-main, #0B0A10))' }}><img src="/prepmarks-logo.png" alt="PrepMarks" style={{ width: '72px', height: '72px', borderRadius: '16px', objectFit: 'contain', backgroundColor: '#121212', boxShadow: '0 8px 24px rgba(124, 58, 237, 0.22)' }} /><div className="loader" style={{ width: '36px', height: '36px', border: '4px solid #7C3AED', borderBottomColor: 'transparent', borderRadius: '50%', display: 'inline-block', boxSizing: 'border-box', animation: 'rotation 1s linear infinite' }}></div><style>{`@keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style></div>}>
       <Routes>
 
         <Route path="/" element={<Login />} />

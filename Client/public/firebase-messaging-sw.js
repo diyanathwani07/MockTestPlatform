@@ -22,7 +22,7 @@ messaging.onBackgroundMessage(function(payload) {
   const notificationTitle = notification.title ||
     data.taskTitle ||
     data.callerName ||
-    "PrepMark Study Reminder";
+    "PrepMarks Study Reminder";
 
   const notificationBody = notification.body ||
     data.reminderAudioText ||
@@ -31,8 +31,8 @@ messaging.onBackgroundMessage(function(payload) {
 
   const notificationOptions = {
     body: notificationBody,
-    icon: "/icons/icon-192x192.png",
-    badge: "/icons/icon-192x192.png",
+    icon: "/apple-touch-icon.png",
+    badge: "/favicon.png",
     vibrate: [300, 100, 300, 100, 300],
     data: data,
     tag: data.dispatchId ? `reminder-${data.dispatchId}` : undefined,

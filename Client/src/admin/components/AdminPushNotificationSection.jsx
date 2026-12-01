@@ -42,7 +42,7 @@ const PRESET_MESSAGES = [
   {
     label: "Daily Practice Reminder",
     title: "Daily Practice Reminder",
-    message: "Keep your daily study streak going! Spend 15 minutes practicing questions and reviewing flashcards on PrepMark today.",
+    message: "Keep your daily study streak going! Spend 15 minutes practicing questions and reviewing flashcards on PrepMarks today.",
     link: "/dashboard/practice"
   },
   {
@@ -259,7 +259,7 @@ export default function AdminPushNotificationSection() {
   const handleTestMyDevice = async () => {
     setTestingDevice(true);
     setTestResult(null);
-    const testTitle = title.trim() || "PrepMark Test Push Notification";
+    const testTitle = title.trim() || "PrepMarks Test Push Notification";
     const testMsg = message.trim() || "This is a test notification verifying your device is receiving push alerts.";
     const testLink = link.trim() || "/dashboard";
 
@@ -279,13 +279,13 @@ export default function AdminPushNotificationSection() {
               const reg = await navigator.serviceWorker.ready;
               await reg.showNotification(testTitle, {
                 body: testMsg,
-                icon: "/favicon.ico",
-                badge: "/favicon.ico",
+                icon: "/apple-touch-icon.png",
+                badge: "/favicon.png",
                 data: { url: testLink }
               });
               shownLocally = true;
             } else {
-              new Notification(testTitle, { body: testMsg, icon: "/favicon.ico" });
+              new Notification(testTitle, { body: testMsg, icon: "/apple-touch-icon.png" });
               shownLocally = true;
             }
           }
@@ -1056,7 +1056,7 @@ export default function AdminPushNotificationSection() {
                     P
                   </div>
                   <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--text-primary, #0f172a)" }}>
-                    PrepMark
+                    PrepMarks
                   </span>
                   <span style={{ fontSize: "11px", color: "var(--text-muted, #94a3b8)" }}>•</span>
                   <span style={{ fontSize: "11px", color: "var(--text-muted, #64748b)" }}>
@@ -1184,7 +1184,7 @@ export default function AdminPushNotificationSection() {
             </div>
 
             <p style={{ margin: 0, fontSize: "13.5px", color: "var(--text-secondary, #475569)", lineHeight: "1.5" }}>
-              You are about to transmit a push notification to <strong>ALL {totalEnrolledStudents || "active"} registered students</strong> on PrepMark. This will immediately display on their devices and notify them in real time.
+              You are about to transmit a push notification to <strong>ALL {totalEnrolledStudents || "active"} registered students</strong> on PrepMarks. This will immediately display on their devices and notify them in real time.
             </p>
 
             <div

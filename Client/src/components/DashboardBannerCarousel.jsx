@@ -188,7 +188,7 @@ export default function DashboardBannerCarousel({ previewBanners = null }) {
         >
           <img
             src={optimizeBannerImage(banner.image, 1200)}
-            alt={banner.title || banner.category || "PrepMark Banner"}
+            alt={banner.title || banner.category || "PrepMarks Banner"}
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -275,7 +275,7 @@ export default function DashboardBannerCarousel({ previewBanners = null }) {
               >
                 <img
                   src={optimizeBannerImage(banner.image, 1200)}
-                  alt={banner.title || banner.category || "PrepMark Banner"}
+                  alt={banner.title || banner.category || "PrepMarks Banner"}
                   fetchPriority={isActive ? "high" : "auto"}
                   loading={isActive ? "eager" : "lazy"}
                   decoding="async"

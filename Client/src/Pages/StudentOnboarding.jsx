@@ -3,6 +3,7 @@ import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import { consumeRedirectTarget } from "../utils/safeRedirect";
 import PrepMarkMascot from "../components/PrepMarkMascot";
 import { ArrowRight, ArrowLeft, Target } from "lucide-react";
 
@@ -28,7 +29,8 @@ export default function StudentOnboarding() {
     // If user already completed onboarding, redirect to dashboard
     const token = localStorage.getItem("token");
     if (user?.onboardingCompleted && token) {
-      navigate("/dashboard");
+      const target = consumeRedirectTarget();
+      navigate(target || "/dashboard");
     }
   }, [user, navigate]);
 
@@ -85,7 +87,8 @@ export default function StudentOnboarding() {
 
       const updatedUser = { ...user, fullName: formData.name, onboardingCompleted: true, onboardingData: formData };
       login({ user: updatedUser, token });
-      navigate("/dashboard");
+      const target = consumeRedirectTarget();
+      navigate(target || "/dashboard");
     } catch (err) {
       console.error("Failed to save onboarding:", err);
       alert("Failed to save onboarding progress. Please try again.");
@@ -129,7 +132,7 @@ export default function StudentOnboarding() {
           {step === 1 && (
             <div className="animate-fade-in mt-6">
               <h2 style={{ fontSize: "24px", fontWeight: "700", color: "var(--text-primary)", marginBottom: "12px" }}>
-                Hey! 👋 I'm your PrepMark study buddy.
+                Hey! 👋 I'm your PrepMarks study buddy.
               </h2>
               <p style={{ color: "var(--text-secondary)", fontSize: "15px", lineHeight: "1.5", marginBottom: "32px" }}>
                 I'll help you find the right tests, practice smarter, and keep track of your progress.
@@ -177,7 +180,7 @@ export default function StudentOnboarding() {
                 What are you preparing for?
               </h2>
               <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginBottom: "24px", textAlign: "center" }}>
-                Choose your exam so we can personalize your PrepMark experience.
+                Choose your exam so we can personalize your PrepMarks experience.
               </p>
               
               <div style={{ maxHeight: "300px", overflowY: "auto", display: "grid", gap: "12px", marginBottom: "24px" }}>
@@ -405,7 +408,7 @@ export default function StudentOnboarding() {
                 You're all set, <span style={{ color: "var(--primary)" }}>{formData.name.split(" ")[0]}</span>! 🎉
               </h2>
               <p style={{ color: "var(--text-secondary)", fontSize: "15px", lineHeight: "1.5", marginBottom: "16px" }}>
-                Your PrepMark journey starts here.
+                Your PrepMarks journey starts here.
               </p>
               
               {formData.examId && formData.examId !== "other" && (

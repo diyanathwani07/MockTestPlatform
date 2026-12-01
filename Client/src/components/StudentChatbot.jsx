@@ -14,7 +14,7 @@ const StudentChatbot = () => {
     const saved = sessionStorage.getItem("studentChatMessages");
     if (saved) return JSON.parse(saved);
     return [
-      { sender: "bot", text: "Hello! I'm your PrepMark Student Assistant. Ask me anything about your mock tests, practice sets, results, live exams, or how to navigate the platform!" }
+      { sender: "bot", text: "Hello! I'm your PrepMarks Student Assistant. Ask me anything about your mock tests, practice sets, results, live exams, or how to navigate the platform!" }
     ];
   });
 
@@ -214,13 +214,13 @@ function getStudentLocalFallback(query) {
   const q = (query || "").toLowerCase();
   if (q.includes("prepmark") || q.includes("about platform") || q.includes("what is prepmark")) {
     return {
-      text: "PrepMark is your all-in-one exam preparation platform with mock tests, practice sets, live examinations, flashcards, and score analysis.",
+      text: "PrepMarks is your all-in-one exam preparation platform with mock tests, practice sets, live examinations, flashcards, and score analysis.",
       navigateTo: null
     };
   }
   if (q.includes("voice") || q.includes("audio") || q.includes("read") || q.includes("listen")) {
     return {
-      text: "PrepMark has built-in Word-to-Speech audio reading inside tests so you can listen to questions read aloud.",
+      text: "PrepMarks has built-in Word-to-Speech audio reading inside tests so you can listen to questions read aloud.",
       navigateTo: null
     };
   }

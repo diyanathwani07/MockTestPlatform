@@ -228,11 +228,11 @@ export default function IncomingReminderModal() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const callerDisplayName = 'PrepMark';
+  const callerDisplayName = 'PrepMarks';
 
   const displayDescription = reminder.taskDescription
     ? reminder.taskDescription
-        .replace(/Teaching Pariksha(\s*AI)?/gi, 'PrepMark')
+        .replace(/Teaching Pariksha(\s*AI)?/gi, 'PrepMarks')
         .replace(/\bAI\b/g, '')
         .trim()
     : `Scheduled study reminder for ${reminder.taskTitle || 'upcoming exam'}.`;

@@ -16,7 +16,8 @@ import {
   BookOpen,
   Sparkles,
   Award,
-  Calendar
+  Calendar,
+  Share2
 } from "lucide-react";
 
 export default function QuizCardsGrid({
@@ -26,7 +27,8 @@ export default function QuizCardsGrid({
   onMoveQuiz,
   onDuplicateQuiz,
   onDeleteQuiz,
-  onTogglePublish
+  onTogglePublish,
+  onShareQuiz
 }) {
   const [activeMenuId, setActiveMenuId] = useState(null);
 
@@ -94,6 +96,12 @@ export default function QuizCardsGrid({
         {quizzes.map((quiz) => {
           const isMenuOpen = activeMenuId === quiz._id;
           const isPublished = quiz.status === "Published" || quiz.published;
+          const nowTs = Date.now();
+          const isShareEligible =
+            isPublished &&
+            !quiz.isDeleted &&
+            (!quiz.scheduledDate || new Date(quiz.scheduledDate).getTime() <= nowTs) &&
+            (!quiz.unpublishDate || new Date(quiz.unpublishDate).getTime() > nowTs);
           const isPaid = Boolean(quiz.isPaid) && Number(quiz.price) > 0;
           const price = Number(quiz.price) || 0;
           const mrp = Number(quiz.mrp) || Math.round(price > 0 ? price * 1.5 : 999);
@@ -462,6 +470,28 @@ export default function QuizCardsGrid({
                           <Copy size={14} style={{ color: "#10b981" }} />
                           <span>Duplicate</span>
                         </button>
+
+                        {isShareEligible && onShareQuiz && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              onShareQuiz(quiz);
+                            }}
+                            className="w-full text-xs font-medium flex items-center gap-2.5 border-none bg-transparent cursor-pointer text-left transition-colors"
+                            style={{
+                              padding: "8px 12px",
+                              borderRadius: "7px",
+                              color: "var(--text-primary)",
+                              margin: "1px 0"
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--bg-input, rgba(255, 255, 255, 0.08))"}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                          >
+                            <Share2 size={14} style={{ color: "#8b5cf6" }} />
+                            <span>Share Test</span>
+                          </button>
+                        )}
 
                         {onTogglePublish && (
                           <button

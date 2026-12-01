@@ -420,8 +420,9 @@ function LiveExamPlayer() {
   if (loading) {
     return (
       <div className="live-exam-page" style={{ alignItems: "center", justifyContent: "center" }}>
-        <div className="loader" style={{ width: "42px", height: "42px", border: "4px solid var(--primary, #7c3aed)", borderBottomColor: "transparent", borderRadius: "50%", animation: "rotation 1s linear infinite" }}></div>
-        <p style={{ marginTop: "16px", color: "var(--text-secondary)", fontSize: "14px" }}>Synchronizing examination questions...</p>
+        <Logo size="medium" />
+        <div className="loader" style={{ marginTop: "18px", width: "36px", height: "36px", border: "4px solid var(--primary, #7c3aed)", borderBottomColor: "transparent", borderRadius: "50%", animation: "rotation 1s linear infinite" }}></div>
+        <p style={{ marginTop: "14px", color: "var(--text-secondary)", fontSize: "14px" }}>Synchronizing examination questions...</p>
       </div>
     );
   }

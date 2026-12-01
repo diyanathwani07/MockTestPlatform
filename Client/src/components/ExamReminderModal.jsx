@@ -203,9 +203,9 @@ export default function ExamReminderModal({ quiz, onClose, onScheduled }) {
     }
 
     if (language === "hi") {
-      return `नमस्ते ${studentName}! PrepMark की ओर से आपकी परीक्षा '${title}' ${formattedDate} को निर्धारित है। कृपया समय पर तैयार रहें!`;
+      return `नमस्ते ${studentName}! PrepMarks की ओर से आपकी परीक्षा '${title}' ${formattedDate} को निर्धारित है। कृपया समय पर तैयार रहें!`;
     }
-    return `Hello ${studentName}! This is your PrepMark voice reminder: your exam '${title}' is scheduled for ${formattedDate} at ${formattedTime}. Please prepare well!`;
+    return `Hello ${studentName}! This is your PrepMarks voice reminder: your exam '${title}' is scheduled for ${formattedDate} at ${formattedTime}. Please prepare well!`;
   };
 
   const handleSchedule = async (e) => {

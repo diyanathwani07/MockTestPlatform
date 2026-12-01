@@ -9,6 +9,7 @@ import PrepMarkMascot from "../components/PrepMarkMascot";
 import "../css/Login.css";
 
 import { useAuth } from "../context/AuthContext";
+import { getSafeRedirectPath, saveRedirectTarget, consumeRedirectTarget } from "../utils/safeRedirect";
 
 function Login() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ function Login() {
   const { login } = useAuth();
 
   const searchParams = new URLSearchParams(location.search);
-  const redirectTarget = searchParams.get("redirect") || sessionStorage.getItem("redirect_after_login");
+  const redirectTarget = getSafeRedirectPath(searchParams.get("redirect")) || getSafeRedirectPath(sessionStorage.getItem("redirect_after_login"));
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 560);
   const [step, setStep] = useState("landing");
@@ -47,9 +48,8 @@ function Login() {
       if (role === "admin" || role === "superadmin") {
         navigate("/admin");
       } else {
-        const target = redirectTarget || location.state?.from;
+        const target = consumeRedirectTarget(searchParams.get("redirect") || location.state?.from);
         if (target) {
-          sessionStorage.removeItem("redirect_after_login");
           navigate(target);
           return;
         }
@@ -103,15 +103,15 @@ function Login() {
           localStorage.removeItem("pendingOnboardingData");
           const updatedUser = { ...res.data.user, fullName: onboardingData.name, onboardingCompleted: true, onboardingData };
           login({ user: updatedUser, token: res.data.token });
-          navigate("/dashboard");
+          const target = consumeRedirectTarget(searchParams.get("redirect") || location.state?.from);
+          navigate(target || "/dashboard");
         } catch (err) {
           console.error("Failed to sync onboarding", err);
           navigate("/onboarding", { state: { skipIntro: true } });
         }
       } else {
-        const target = redirectTarget || location.state?.from;
+        const target = consumeRedirectTarget(searchParams.get("redirect") || location.state?.from);
         if (target) {
-          sessionStorage.removeItem("redirect_after_login");
           navigate(target);
         } else if (!res.data.user.onboardingCompleted && isMobile) {
           navigate("/onboarding", { state: { skipIntro: true } });
@@ -215,7 +215,7 @@ return (
           
           <div style={{ height: "1px", width: "100%", background: "rgba(138, 85, 252, 0.2)", margin: "32px 0" }}></div>
 
-          <h2 style={{ fontSize: "22px", color: "var(--text-primary)", fontWeight: "600" }}>New to PrepMark?</h2>
+          <h2 style={{ fontSize: "22px", color: "var(--text-primary)", fontWeight: "600" }}>New to PrepMarks?</h2>
           <button 
             onClick={() => setStep("intro1")}
             style={{ width: "100%", marginTop: "16px", padding: "16px", borderRadius: "16px", background: "transparent", color: "var(--primary)", border: "2px solid var(--primary)", fontWeight: "bold", fontSize: "16px", cursor: "pointer" }}
@@ -365,7 +365,12 @@ return (
 
               <div className="register-link">
                 New here?
-                <Link to="/register">
+                <Link
+                  to={redirectTarget ? `/register?redirect=${encodeURIComponent(redirectTarget)}` : "/register"}
+                  onClick={() => {
+                    if (redirectTarget) saveRedirectTarget(redirectTarget);
+                  }}
+                >
                   <span> Create Account</span>
                 </Link>
               </div>

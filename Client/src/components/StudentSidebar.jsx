@@ -12,7 +12,7 @@ import axios from "axios";
 const PixelSnow = React.lazy(() => import("./shadcn-space/animations/PixelSnow"));
 
 function StudentSidebar() {
-  const { collapsed, toggleSidebarCollapse, mobileOpen: isOpen, setMobileOpen: setIsOpen } = useSidebar();
+  const { collapsed, toggleSidebarCollapse, isMobile, mobileOpen: isOpen, setMobileOpen: setIsOpen } = useSidebar();
   const { selectedExam, selectedStructure, selectedSubject, openChangeExamModal } = useExam();
 
   // ── Read from cache first so sidebar never flickers on navigation ──
@@ -152,50 +152,52 @@ function StudentSidebar() {
         <div className="sidebar-logo" style={{ display: "flex", justifyContent: collapsed ? "center" : "space-between", alignItems: "center", padding: collapsed ? "0 12px" : "0 16px", position: "relative", zIndex: 2, height: "64px" }}>
           {!collapsed && <Logo />}
           
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <button
-              onClick={() => {
-                if (isOpen) setIsOpen(false);
-                toggleSidebarCollapse();
-              }}
-              className="sidebar-collapse-btn"
-              title={collapsed ? "Expand Sidebar (Ctrl+B)" : "Collapse Sidebar (Ctrl+B)"}
-              aria-label="Toggle Sidebar Panel"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "32px",
-                height: "32px",
-                borderRadius: "8px",
-                border: "1px solid var(--border-color, rgba(255,255,255,0.12))",
-                background: collapsed ? "var(--primary)" : "transparent",
-                color: collapsed ? "var(--primary-foreground, #000000)" : "var(--text-secondary)",
-                cursor: "pointer",
-                transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                padding: 0,
-                flexShrink: 0
-              }}
-              onMouseEnter={(e) => {
-                if (!collapsed) {
-                  e.currentTarget.style.background = "var(--bg-card-hover, rgba(255,255,255,0.1))";
-                  e.currentTarget.style.color = "var(--text-primary)";
-                } else {
-                  e.currentTarget.style.opacity = "0.9";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!collapsed) {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "var(--text-secondary)";
-                } else {
-                  e.currentTarget.style.opacity = "1";
-                }
-              }}
-            >
-              <PanelLeft size={16} style={{ stroke: collapsed ? "var(--primary-foreground, #000000)" : "currentColor", color: collapsed ? "var(--primary-foreground, #000000)" : "currentColor" }} />
-            </button>
-          </div>
+          {!isMobile && (
+            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <button
+                onClick={() => {
+                  if (isOpen) setIsOpen(false);
+                  toggleSidebarCollapse();
+                }}
+                className="sidebar-collapse-btn"
+                title={collapsed ? "Expand Sidebar (Ctrl+B)" : "Collapse Sidebar (Ctrl+B)"}
+                aria-label="Toggle Sidebar Panel"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--border-color, rgba(255,255,255,0.12))",
+                  background: collapsed ? "var(--primary)" : "transparent",
+                  color: collapsed ? "var(--primary-foreground, #000000)" : "var(--text-secondary)",
+                  cursor: "pointer",
+                  transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+                  padding: 0,
+                  flexShrink: 0
+                }}
+                onMouseEnter={(e) => {
+                  if (!collapsed) {
+                    e.currentTarget.style.background = "var(--bg-card-hover, rgba(255,255,255,0.1))";
+                    e.currentTarget.style.color = "var(--text-primary)";
+                  } else {
+                    e.currentTarget.style.opacity = "0.9";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!collapsed) {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.color = "var(--text-secondary)";
+                  } else {
+                    e.currentTarget.style.opacity = "1";
+                  }
+                }}
+              >
+                <PanelLeft size={16} style={{ stroke: collapsed ? "var(--primary-foreground, #000000)" : "currentColor", color: collapsed ? "var(--primary-foreground, #000000)" : "currentColor" }} />
+              </button>
+            </div>
+          )}
         </div>
 
         <nav className="sidebar-nav" style={{ position: "relative", zIndex: 2 }}>

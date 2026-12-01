@@ -1,7 +1,8 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Logo from "../components/Logo";
+import { saveRedirectTarget, getStoredRedirectTarget } from "../utils/safeRedirect";
 import { useTheme } from "../context/ThemeContext";
 import { Sun, Moon, Eye, EyeOff, User, Phone, Mail, Lock, MapPin, Map, ArrowRight, Calendar, Users } from "lucide-react";
 import BorderGlow from "../components/BorderGlow";
@@ -12,7 +13,16 @@ import "../css/Register.css";
 
 function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toggleTheme, isDark } = useTheme();
+
+  React.useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    const redirectParam = sp.get("redirect");
+    if (redirectParam) {
+      saveRedirectTarget(redirectParam);
+    }
+  }, [location.search]);
 
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 560);
   React.useEffect(() => {
@@ -170,7 +180,8 @@ function Register() {
       );
 
       alert(res.data.message || "Registration Successful!");
-      navigate("/");
+      const storedRedirect = getStoredRedirectTarget();
+      navigate(storedRedirect ? `/login?redirect=${encodeURIComponent(storedRedirect)}` : "/");
       setIsLoading(false);
     } catch (error) {
       console.log(error.response);

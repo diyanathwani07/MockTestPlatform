@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import AdminNavbar from "./components/AdminNavbar";
 import AdminSidebar from "./components/AdminSidebar";
-import { Eye, Edit2, Calendar, Clock, Trash2, Copy, Search, EyeOff, UploadCloud, Tag, AlertTriangle, X, FileText, CheckCircle, ChevronDown, ChevronUp, Grid, List, User, FolderOpen, ClipboardList, Plus, Layers, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, Edit2, Calendar, Clock, Trash2, Copy, Search, EyeOff, UploadCloud, Tag, AlertTriangle, X, FileText, CheckCircle, ChevronDown, ChevronUp, Grid, List, User, FolderOpen, ClipboardList, Plus, Layers, CheckCircle2, AlertCircle, Share2 } from "lucide-react";
 import MuiDatePicker from "../components/MuiDatePicker";
 import { useConfirm } from "../context/ConfirmContext";
 import { useAuth } from "../context/AuthContext";
@@ -11,6 +11,7 @@ import { Bell } from "lucide-react";
 import ExamReminderModal from "../components/ExamReminderModal";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import QuizExplorerWorkspace from "./quizzes/QuizExplorerWorkspace";
+import ShareQuizModal from "./quizzes/ShareQuizModal";
 import "../css/admin/AdminLayout.css";
 import "../css/admin/ManageQuizzes.css";
 
@@ -26,6 +27,57 @@ function ManageQuizzes() {
   const [expandedQuizTitles, setExpandedQuizTitles] = useState({});
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [reminderModalQuiz, setReminderModalQuiz] = useState(null);
+  const [shareModal, setShareModal] = useState({ isOpen: false, title: "", shareUrl: "", loading: false, error: null });
+
+  const isQuizShareEligible = (quiz) => {
+    if (!quiz || quiz.isDeleted) return false;
+    const isPublished = quiz.status === "Published" || quiz.published === true;
+    if (!isPublished) return false;
+    const nowTs = Date.now();
+    if (quiz.scheduledDate && new Date(quiz.scheduledDate).getTime() > nowTs) return false;
+    if (quiz.unpublishDate && new Date(quiz.unpublishDate).getTime() <= nowTs) return false;
+    return true;
+  };
+
+  const handleShareQuiz = async (quiz) => {
+    if (!quiz?._id) return;
+    setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: true, error: null });
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+    try {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes/${quiz._id}/share-link`, { headers });
+      const quizId = res.data?.quizId || quiz._id;
+      const title = res.data?.title || quiz.title || "Mock Test";
+      const shareUrl = `${window.location.origin}/start-test?quizId=${quizId}`;
+      setShareModal({ isOpen: true, title, shareUrl, loading: false, error: null });
+    } catch (err) {
+      // Fallback when running against a remote backend that hasn't deployed /share-link yet
+      if (err.response?.status === 404 && !err.response?.data?.message) {
+        try {
+          const fallbackRes = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes/${quiz._id}`, { headers });
+          const q = fallbackRes.data;
+          if (!q || q.isDeleted || !(q.published === true || q.status === "Published")) {
+            setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: "Only published quizzes can be shared." });
+            return;
+          }
+          const nowTs = Date.now();
+          if ((q.scheduledDate && new Date(q.scheduledDate).getTime() > nowTs) || (q.unpublishDate && new Date(q.unpublishDate).getTime() <= nowTs)) {
+            setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: "This quiz is scheduled or expired and cannot be shared right now." });
+            return;
+          }
+          const shareUrl = `${window.location.origin}/start-test?quizId=${q._id || quiz._id}`;
+          setShareModal({ isOpen: true, title: q.title || quiz.title || "Mock Test", shareUrl, loading: false, error: null });
+          return;
+        } catch (fallbackErr) {
+          const fallbackMsg = fallbackErr.response?.data?.message || "Failed to generate shareable test link.";
+          setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: fallbackMsg });
+          return;
+        }
+      }
+      const msg = err.response?.data?.message || "Failed to generate shareable test link.";
+      setShareModal({ isOpen: true, title: quiz.title || "", shareUrl: "", loading: false, error: msg });
+    }
+  };
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -1229,6 +1281,9 @@ function ManageQuizzes() {
                                         <div onClick={() => { setActiveDropdown(null); navigate(`/quiz/${quiz._id}?preview=true`, { state: { subject: quiz.subject, title: quiz.title } }); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Eye size={15} /> Preview</div>
                                         <div onClick={() => { setActiveDropdown(null); handleDuplicateQuiz(quiz._id); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Copy size={15} /> Duplicate Quiz</div>
                                         <div onClick={() => { setActiveDropdown(null); setReminderModalQuiz(quiz); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Bell size={15} /> Voice Reminder</div>
+                                        {isQuizShareEligible(quiz) && (
+                                          <div onClick={() => { setActiveDropdown(null); handleShareQuiz(quiz); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Share2 size={15} style={{ color: "#8b5cf6" }} /> Share Test</div>
+                                        )}
                                         {(() => {
                                           const hasEditPermission = isMine || role === "superadmin" || hasPermission("edit_others_quizzes") || hasPermission("manage_all_quizzes");
                                           if (!hasEditPermission) return null;
@@ -1519,6 +1574,9 @@ function ManageQuizzes() {
                                           <Copy size={15} /> Duplicate Quiz
                                         </div>
                                         <div onClick={() => { setActiveDropdown(null); setReminderModalQuiz(quiz); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Bell size={15} /> Voice Reminder</div>
+                                        {isQuizShareEligible(quiz) && (
+                                          <div onClick={() => { setActiveDropdown(null); handleShareQuiz(quiz); }} style={{ padding: "8px 16px", cursor: "pointer", fontSize: "12.5px", fontWeight: "600", color: "var(--text-primary)", transition: "background 0.15s", display: "flex", alignItems: "center", gap: "8px" }} onMouseEnter={(e) => e.target.style.backgroundColor = "var(--option-hover)"} onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}><Share2 size={15} style={{ color: "#8b5cf6" }} /> Share Test</div>
+                                        )}
 
                                         {(() => {
                                           const isMine = checkIsMine(quiz);
@@ -1826,6 +1884,15 @@ function ManageQuizzes() {
           }}
         />
       )}
+
+      <ShareQuizModal
+        isOpen={shareModal.isOpen}
+        onClose={() => setShareModal({ isOpen: false, title: "", shareUrl: "", loading: false, error: null })}
+        title={shareModal.title}
+        shareUrl={shareModal.shareUrl}
+        loading={shareModal.loading}
+        error={shareModal.error}
+      />
     </div>
   );
 }

@@ -17,6 +17,8 @@ function StartTest() {
   const [quizzes, setQuizzes] = useState([]);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [quizError, setQuizError] = useState(null);
+  const [accessDeniedReason, setAccessDeniedReason] = useState(null);
 
   // ── Countdown state ──
   const [countdown, setCountdown] = useState(null); // null = not started
@@ -27,41 +29,67 @@ function StartTest() {
   const queryQuizId = queryParams.get("quizId") || queryParams.get("id");
   const preSelectedQuizId = location.state?.preSelectedQuizId || location.state?.quizId || queryQuizId || null;
 
-  // 🌐 Fetch all live quizzes from MongoDB
+  // 🌐 Fetch live quizzes or exact preselected quiz from MongoDB
   useEffect(() => {
     const fetchQuizzes = async () => {
+      setLoading(true);
+      setQuizError(null);
+      setAccessDeniedReason(null);
+
       try {
         const token = localStorage.getItem("token");
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes?published=true`, { headers });
-        const liveQuizzes = response.data;
-        setQuizzes(liveQuizzes);
 
-        const preId = preSelectedQuizId;
-        let preSelected = preId
-          ? liveQuizzes.find((q) => q._id === preId)
-          : null;
-
-        // If not in standard published batch, fetch directly by ID
-        if (!preSelected && preId) {
+        if (preSelectedQuizId) {
+          // Direct-link / preselected mode: load ONLY the requested quiz, never fall back to another quiz
           try {
-            const singleRes = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes/${preId}`, { headers });
-            if (singleRes.data) {
-              preSelected = singleRes.data;
-              setQuizzes((prev) => [singleRes.data, ...prev.filter((q) => q._id !== singleRes.data._id)]);
+            const singleRes = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes/${preSelectedQuizId}`, { headers });
+            const quizData = singleRes.data;
+            if (!quizData) {
+              setQuizError("This test could not be found.");
+              setSelectedQuiz(null);
+              return;
             }
-          } catch (e) {
-            console.error("Error fetching preselected quiz by id:", e);
+
+            if (quizData.isPaid && localStorage.getItem("role") === "user") {
+              try {
+                const purchaseRes = await axios.get(`${import.meta.env.VITE_API_URL}/api/purchase/my-exams`, { headers });
+                const purchasedIds = (purchaseRes.data || []).map((id) => id?.toString?.() || String(id));
+                const quizIdStr = quizData._id?.toString();
+                const seriesIdStr = quizData.examSeriesId?.toString() || quizData.examSeries?.toString() || "";
+                const hasPurchased = purchasedIds.includes(quizIdStr) || (seriesIdStr && purchasedIds.includes(seriesIdStr));
+                if (!hasPurchased) {
+                  setAccessDeniedReason("This is a paid test. Please purchase this exam or exam series to attempt it.");
+                }
+              } catch (purchaseErr) {
+                console.error("Error checking exam purchase status:", purchaseErr);
+                setAccessDeniedReason("Unable to verify purchase status for this paid test.");
+              }
+            }
+
+            setQuizzes([quizData]);
+            setSelectedQuiz(quizData);
+          } catch (singleErr) {
+            console.error("Error fetching preselected quiz by id:", singleErr);
+            const msg = singleErr.response?.data?.message || "This test is unavailable, unpublished, expired, or does not exist.";
+            setQuizError(msg);
+            setSelectedQuiz(null);
           }
+          return;
         }
 
-        if (!preSelected) {
-          preSelected = liveQuizzes[0];
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes?published=true`, { headers });
+        const liveQuizzes = response.data || [];
+        setQuizzes(liveQuizzes);
+        if (liveQuizzes.length > 0) {
+          setSelectedQuiz(liveQuizzes[0]);
         }
-
-        if (preSelected) setSelectedQuiz(preSelected);
       } catch (error) {
         console.error("Error fetching quizzes:", error);
+        if (preSelectedQuizId) {
+          setQuizError("Unable to load the requested test.");
+          setSelectedQuiz(null);
+        }
       } finally {
         setLoading(false);
       }
@@ -158,6 +186,7 @@ function StartTest() {
   };
 
   const handleStart = () => {
+    if (quizError || accessDeniedReason) return;
     if (!selectedQuiz) return alert("Please select a quiz first!");
     
     // Request Fullscreen immediately upon user interaction
@@ -309,7 +338,7 @@ function StartTest() {
       </svg>
 
       {/* ════════ 5-SECOND COUNTDOWN OVERLAY ════════ */}
-      {countdown !== null && (
+      {countdown !== null && !quizError && !accessDeniedReason && (
         <div className="countdown-overlay">
           <div className="countdown-card">
             <div className="countdown-ring">
@@ -348,6 +377,41 @@ function StartTest() {
         </div>
 
         <h2>Test Instructions</h2>
+
+        {(quizError || accessDeniedReason) && (
+          <div
+            style={{
+              backgroundColor: "rgba(239, 68, 68, 0.1)",
+              border: "1px solid rgba(239, 68, 68, 0.35)",
+              color: "#ef4444",
+              borderRadius: "12px",
+              padding: "14px 16px",
+              marginBottom: "18px",
+              fontSize: "14px",
+              fontWeight: "600",
+              textAlign: "center"
+            }}
+          >
+            <div>{quizError || accessDeniedReason}</div>
+            <button
+              type="button"
+              onClick={() => navigate(selectedQuiz?.examSeriesId ? `/student/exams/${selectedQuiz.examSeriesId}` : "/dashboard/exams")}
+              style={{
+                marginTop: "10px",
+                padding: "8px 16px",
+                borderRadius: "8px",
+                border: "none",
+                backgroundColor: "#6E3FF3",
+                color: "#ffffff",
+                fontSize: "13px",
+                fontWeight: "600",
+                cursor: "pointer"
+              }}
+            >
+              {accessDeniedReason && selectedQuiz?.examSeriesId ? "View Exam & Purchase" : "Go to My Exams"}
+            </button>
+          </div>
+        )}
 
         <div className="instruction-table">
           <div className="row">
@@ -426,10 +490,16 @@ function StartTest() {
         <button
           className="start-btn"
           onClick={handleStart}
-          disabled={loading || !selectedQuiz || countdown !== null || previewMode}
-          title={previewMode ? "This action is disabled in Student Preview Mode." : ""}
+          disabled={loading || !selectedQuiz || !!quizError || !!accessDeniedReason || countdown !== null || previewMode}
+          title={previewMode ? "This action is disabled in Student Preview Mode." : (quizError || accessDeniedReason || "")}
         >
-          {previewMode ? "Disabled in Preview Mode" : (loading ? "Connecting..." : "Start Test")}
+          {previewMode
+            ? "Disabled in Preview Mode"
+            : quizError
+            ? "Test Unavailable"
+            : accessDeniedReason
+            ? "Purchase Required"
+            : (loading ? "Connecting..." : "Start Test")}
         </button>
       </div>
     </div>
