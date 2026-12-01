@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "PrepMark Dev",
+    "slug": "prepmark",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.prepmark.app2026.dev",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F0F12"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "aae06643-e1c4-454d-aee9-f2cc19abb3ea"
+      }
+    },
+    "owner": "diya07s-team"
+  }
+}

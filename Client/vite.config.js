@@ -2,11 +2,35 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+const proxyOriginFix = {
+  target: 'https://mocktestplatform.onrender.com',
+  changeOrigin: true,
+  secure: false,
+  configure: (proxy) => {
+    proxy.on('proxyReq', (proxyReq) => {
+      proxyReq.setHeader('origin', 'https://prepmark.vercel.app')
+    })
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
+  server: {
+    host: true,
+    port: 5173,
+    proxy: {
+      '/api': proxyOriginFix,
+      '/uploads': proxyOriginFix,
+      '/socket.io': {
+        ...proxyOriginFix,
+        ws: true,
+      }
+    }
+  },
   define: {
-    'process.env': {}
+    'process.env': {},
+    ...(command === 'serve' ? { 'import.meta.env.VITE_API_URL': 'window.location.origin' } : {})
   },
   resolve: {
     alias: {
@@ -34,4 +58,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))

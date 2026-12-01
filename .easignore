@@ -1,0 +1,55 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & Build
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# Expo & Native Prebuild (let EAS Prebuild generate native project per APP_VARIANT)
+/native/android
+/native/ios
+/native/.expo
+.expo
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Audio caches
+.reminder-audio
+.preview-audio
+Server/.reminder-audio
+Server/.preview-audio
+
+# Temporary & Scratch Files
+scratch/
+*.py
+*.docx
+*.txt
+!Client/public/*.txt
+firebase-admin-key.json
+card_*.png
+update_*.js
+replace_*.js
+migrate_*.js
+test_*.js
+*REPORT*.md

@@ -196,7 +196,7 @@ app.use(
         !origin ||
         allowedOrigins.includes(origin) ||
         allowedOrigins.includes(origin.replace(/\/$/, "")) ||
-        origin.endsWith(".devtunnels.ms")
+        origin.endsWith(".devtunnels.ms") || /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|localhost)(:\d+)?$/.test(origin)
       ) {
         callback(null, true);
       } else {
