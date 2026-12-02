@@ -307,6 +307,9 @@ const CHATBOT_DRAG_FIX_SCRIPT = `
     const fab = container.querySelector('.acb-fab') || container.querySelector('button');
     if (!fab) return;
 
+    // If the web app itself handles pointer dragging, don't attach duplicate WebView listeners
+    if (fab.dataset.reactDraggable === 'true') return;
+
     if (fab.dataset.dragBound === 'true') return;
     fab.dataset.dragBound = 'true';
     log('[Chatbot] Bound touch listeners to fab button');

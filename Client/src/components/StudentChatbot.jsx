@@ -30,7 +30,10 @@ const StudentChatbot = () => {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
   const navigate = useNavigate();
-  const { position, wasDragged, handlers } = useDraggable(30, window.innerWidth < 768 ? 95 : 30);
+  const { position, wasDragged, handlers } = useDraggable(
+    typeof window !== "undefined" && window.innerWidth < 768 ? 96 : 30,
+    typeof window !== "undefined" && window.innerWidth < 768 ? 16 : 30
+  );
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -109,7 +112,7 @@ const StudentChatbot = () => {
 
   const isUpperHalf = position.bottom > window.innerHeight / 2;
   const isLeftHalf = position.right > window.innerWidth / 2;
-  const isMobile = window.innerWidth < 480;
+  const isMobile = window.innerWidth <= 640;
 
   const windowStyle = {
     position: isMobile ? "fixed" : "absolute",
@@ -138,6 +141,7 @@ const StudentChatbot = () => {
       <div>
         <button 
           className={`acb-fab ${isOpen ? "open" : ""}`} 
+          data-react-draggable="true"
           onClick={handleFabClick}
           title="AI Student Assistant"
           {...handlers}

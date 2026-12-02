@@ -27,16 +27,16 @@ function Quiz() {
   const isSubmittingRef = useRef(false);
   const isSubmittedRef = useRef(false);
 
+  // 🪝 1. GRABS THE EXACT EXAM CLICKED IN 'StartTest.jsx'
+  const isPreview = searchParams.get("preview") === "true" && localStorage.getItem("role") === "admin";
+  const quizId = location.state?.quizId || paramQuizId;
+
   // Auto-redirect if quiz was already completed in this browser session (prevents re-entry on browser back)
   useEffect(() => {
     if (quizId && sessionStorage.getItem(`exam_completed_${quizId}`)) {
       navigate("/dashboard/exams", { replace: true });
     }
   }, [quizId, navigate]);
-
-  // 🪝 1. GRABS THE EXACT EXAM CLICKED IN 'StartTest.jsx'
-  const isPreview = searchParams.get("preview") === "true" && localStorage.getItem("role") === "admin";
-  const quizId = location.state?.quizId || paramQuizId;
 
   const [examName, setExamName] = useState(location.state?.examName || location.state?.subject || "Live Examination");
   const [quizTitle, setQuizTitle] = useState(location.state?.quizTitle || "Mock Test");
