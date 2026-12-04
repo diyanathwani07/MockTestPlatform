@@ -229,14 +229,9 @@ function PracticeTest() {
 
   // Fetch AI explanation on-demand if not pre-generated in DB
   const fetchLiveExplanation = async (question, qIndex) => {
-    // Skip if already fetched or if DB already has real explanations
+    // Skip if already fetched or if DB already has both correct and incorrect explanations
     const hasStoredCorrect = question.explanations?.correct && question.explanations.correct.trim().length > 0;
     const hasStoredIncorrect = question.explanations?.incorrect && Object.keys(question.explanations.incorrect).length > 0;
-
-    // Decouple checks: if we have correct explanation but no incorrect (imported case), do not call AI
-    if (hasStoredCorrect && !hasStoredIncorrect) {
-      return;
-    }
 
     if ((hasStoredCorrect && hasStoredIncorrect) || liveExplanations[qIndex] || fetchingExplanation) return;
 
@@ -248,7 +243,7 @@ function PracticeTest() {
         { question, mode: "combined-structured" },
         { 
           headers: { Authorization: `Bearer ${token}` },
-          timeout: 8000
+          timeout: 25000
         }
       );
 
@@ -724,7 +719,7 @@ function PracticeTest() {
                       </span>
                     </button>
 
-                    {/* Explanation right below the clicked choice */}
+                    {/* Explanation right below the clicked choice (and all wrong choices once correct is selected) */}
                     {(isSelected || isCorrectSelected) && currentQuestion.correctAnswer && !isCorrectOption && (() => {
                        const storedIncorrectEntry = Object.entries(currentQuestion.explanations?.incorrect || {}).find(
                            ([k]) => normalizeString(k) === normalizeString(opt)
@@ -1200,7 +1195,7 @@ function PracticeTest() {
                       <span style={{ flex: 1 }}><MathRenderer text={opt} /></span>
                     </button>
 
-                    {/* Explanation right below the clicked choice */}
+                    {/* Explanation right below the clicked choice (and all wrong choices once correct is selected) */}
                     {(isSelected || isCorrectSelected) && currentQuestion.correctAnswer && !isCorrectOption && (() => {
                        const storedIncorrectEntry = Object.entries(currentQuestion.explanations?.incorrect || {}).find(
                            ([k]) => normalizeString(k) === normalizeString(opt)

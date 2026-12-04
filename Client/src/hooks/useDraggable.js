@@ -14,8 +14,8 @@ function clampPosition(pos) {
 }
 
 /**
- * Custom hook to make an element draggable with mouse and touch (Pointer Events).
- * Returns position + event handlers to attach to the draggable element.
+ * Custom hook to make an element draggable with mouse and touch (Capacitor WebView & Mobile browsers).
+ * Uses non-passive window touchmove listeners for Android/iOS WebView reliability and Pointer Events for mouse.
  * Distinguishes between a click (< 5px movement) and a drag.
  */
 const useDraggable = (initialBottom = 30, initialRight = 30) => {
@@ -38,41 +38,20 @@ const useDraggable = (initialBottom = 30, initialRight = 30) => {
   positionRef.current = position;
 
   const isDragging = useRef(false);
+  const dragMode = useRef(null); // 'touch' | 'mouse' | null
   const wasDragged = useRef(false);
   const startPos = useRef({ x: 0, y: 0 });
   const startOffset = useRef({ bottom: 0, right: 0 });
 
-  // Clamp position on mount and viewport resize/orientation change
-  useEffect(() => {
-    const syncBounds = () => setPosition(prev => clampPosition(prev));
-    syncBounds();
-    window.addEventListener('resize', syncBounds);
-    return () => window.removeEventListener('resize', syncBounds);
-  }, []);
-
-  const handlePointerDown = useCallback((e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    isDragging.current = true;
-    wasDragged.current = false;
-    startPos.current = { x: e.clientX, y: e.clientY };
-    startOffset.current = { ...positionRef.current };
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore if pointer capture is unavailable
-    }
-  }, []);
-
-  const handlePointerMove = useCallback((e) => {
-    if (!isDragging.current) return;
-    const dx = e.clientX - startPos.current.x;
-    const dy = e.clientY - startPos.current.y;
+  const updateDraggedPosition = useCallback((clientX, clientY) => {
+    const dx = clientX - startPos.current.x;
+    const dy = clientY - startPos.current.y;
 
     if (!wasDragged.current && Math.hypot(dx, dy) > 5) {
       wasDragged.current = true;
     }
 
-    if (!wasDragged.current) return;
+    if (!wasDragged.current) return false;
 
     const updatedPos = clampPosition({
       bottom: startOffset.current.bottom - dy,
@@ -85,28 +64,83 @@ const useDraggable = (initialBottom = 30, initialRight = 30) => {
     } catch (error) {
       console.error("Failed to save chatbot position:", error);
     }
+    return true;
   }, []);
 
-  const endDrag = useCallback((e) => {
-    if (!isDragging.current) return;
-    isDragging.current = false;
-    try {
-      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
+  // Clamp position on mount and viewport resize/orientation change
+  useEffect(() => {
+    const syncBounds = () => setPosition(prev => clampPosition(prev));
+    syncBounds();
+    window.addEventListener('resize', syncBounds);
+    return () => window.removeEventListener('resize', syncBounds);
+  }, []);
+
+  // Window-level non-passive touch & pointer listeners for reliable dragging in Capacitor Android WebView
+  useEffect(() => {
+    const onWindowTouchMove = (e) => {
+      if (!isDragging.current || dragMode.current !== 'touch' || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const moved = updateDraggedPosition(touch.clientX, touch.clientY);
+      if (moved && e.cancelable) {
+        e.preventDefault();
       }
-    } catch {
-      // Ignore release errors
-    }
+    };
+
+    const onWindowPointerMove = (e) => {
+      if (!isDragging.current || dragMode.current !== 'mouse') return;
+      updateDraggedPosition(e.clientX, e.clientY);
+    };
+
+    const onWindowEnd = () => {
+      if (!isDragging.current) return;
+      isDragging.current = false;
+      dragMode.current = null;
+    };
+
+    window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+    window.addEventListener('touchend', onWindowEnd);
+    window.addEventListener('touchcancel', onWindowEnd);
+    window.addEventListener('pointermove', onWindowPointerMove);
+    window.addEventListener('pointerup', onWindowEnd);
+    window.addEventListener('pointercancel', onWindowEnd);
+
+    return () => {
+      window.removeEventListener('touchmove', onWindowTouchMove);
+      window.removeEventListener('touchend', onWindowEnd);
+      window.removeEventListener('touchcancel', onWindowEnd);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowEnd);
+      window.removeEventListener('pointercancel', onWindowEnd);
+    };
+  }, [updateDraggedPosition]);
+
+  const handleTouchStart = useCallback((e) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    dragMode.current = 'touch';
+    isDragging.current = true;
+    wasDragged.current = false;
+    startPos.current = { x: touch.clientX, y: touch.clientY };
+    startOffset.current = { ...positionRef.current };
+  }, []);
+
+  const handlePointerDown = useCallback((e) => {
+    // Touch is handled by handleTouchStart + non-passive window touchmove for Android WebView reliability
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragMode.current = 'mouse';
+    isDragging.current = true;
+    wasDragged.current = false;
+    startPos.current = { x: e.clientX, y: e.clientY };
+    startOffset.current = { ...positionRef.current };
   }, []);
 
   return {
     position,
     wasDragged,
     handlers: {
+      onTouchStart: handleTouchStart,
       onPointerDown: handlePointerDown,
-      onPointerMove: handlePointerMove,
-      onPointerUp: endDrag,
-      onPointerCancel: endDrag,
     },
   };
 };

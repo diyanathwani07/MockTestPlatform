@@ -1132,19 +1132,40 @@ function QuizMulti({ initialQuizData = null, initialAttemptId = null, isPreviewP
           </span>
           {/* Section Tabs in Timer Line */}
           {sections.length > 1 && (
-             <div className="quiz-section-tabs" style={{ display: "flex", gap: "8px", overflowX: "auto", flex: 1, margin: "0 10px" }}>
-               {sections.map((sec, idx) => (
-                  <div key={idx} style={{ padding: "8px 16px", borderRadius: "8px", background: idx === currentSectionIndex ? "var(--violet)" : "var(--bg-input)", color: idx === currentSectionIndex ? "#fff" : "var(--text-muted)", fontSize: "14px", fontWeight: "600", display: "flex", alignItems: "center", gap: "8px", opacity: idx < currentSectionIndex ? 0.5 : 1 }}>
+             <div className="quiz-section-tabs" style={{ display: "flex", gap: "8px", overflowX: "auto", flex: 1, margin: "0 10px", alignItems: "center" }}>
+               {sections.map((sec, idx) => {
+                 const isActive = idx === currentSectionIndex;
+                 return (
+                  <div
+                    key={idx}
+                    className={`quiz-section-tab ${isActive ? "active" : ""}`}
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "8px",
+                      background: isActive ? "var(--primary, var(--violet))" : "var(--bg-input)",
+                      color: isActive ? "var(--primary-foreground, #fff)" : "var(--text-muted)",
+                      border: isActive ? "1px solid var(--primary, var(--violet))" : "1px solid var(--border-color)",
+                      fontSize: "13px",
+                      fontWeight: "600",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      opacity: idx < currentSectionIndex ? 0.55 : 1
+                    }}
+                  >
                      <span className="section-tab-title">{sec.title}</span>
                   </div>
-               ))}
+                 );
+               })}
              </div>
           )}
 
 
           {/* Compact Horizontal Clock(s) - MOBILE ONLY */}
           <div className="quiz-timers-wrapper mobile-timer-only" style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap", width: "100%" }}>
-            <div className="quiz-horizontal-timer" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", backgroundColor: "#111115", border: "1.5px solid var(--border-color)", padding: "14px 24px", borderRadius: "12px", boxShadow: "var(--card-shadow)" }}>
+            <div className="quiz-horizontal-timer" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-color)", padding: "14px 24px", borderRadius: "12px", boxShadow: "var(--card-shadow)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <Clock size={18} color="var(--text-secondary)" />
                 <span style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
@@ -1359,7 +1380,7 @@ function QuizMulti({ initialQuizData = null, initialAttemptId = null, isPreviewP
           
           {/* 1. Desktop Timer Block */}
           <div className="quiz-timers-wrapper desktop-timer-only" style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "16px", width: "100%" }}>
-            <div className="quiz-horizontal-timer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", backgroundColor: "#111115", border: "1.5px solid var(--border-color)", padding: "14px 24px", borderRadius: "12px", boxShadow: "var(--card-shadow)" }}>
+            <div className="quiz-horizontal-timer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-color)", padding: "14px 24px", borderRadius: "12px", boxShadow: "var(--card-shadow)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <Clock size={18} color="var(--text-secondary)" />
                 <span style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
@@ -1520,8 +1541,63 @@ function QuizMulti({ initialQuizData = null, initialAttemptId = null, isPreviewP
         <div className="mobile-progress-bar-container">
           <div 
             className="mobile-progress-fill" 
-            style={{ width: `${((currentQuestionIndex) / currentQuestions.length) * 100}%` }}
+            style={{ width: `${currentQuestions.length > 0 ? ((currentQuestionIndex) / currentQuestions.length) * 100 : 0}%` }}
           ></div>
+        </div>
+
+        <div className="mobile-footer-nav">
+          <button
+            className="quiz-btn-previous"
+            onClick={() => navigateToQuestion(Math.max(currentQuestionIndex - 1, 0))}
+            disabled={currentQuestionIndex === 0 || lockPreviousQuestions}
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+              background: "#F1EFFA", color: "#2D1B69", border: "1.5px solid #D8D3F0",
+              borderRadius: "10px", fontWeight: "700",
+              cursor: (currentQuestionIndex === 0 || lockPreviousQuestions) ? "not-allowed" : "pointer",
+              opacity: (currentQuestionIndex === 0 || lockPreviousQuestions) ? 0.5 : 1,
+              transition: "all 0.15s ease"
+            }}
+          >
+            <ArrowLeft size={16} /> Prev
+          </button>
+
+          {currentQuestionIndex < currentQuestions.length - 1 ? (
+            <button
+              className="quiz-btn-next"
+              onClick={() => navigateToQuestion(currentQuestionIndex + 1)}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+                background: "#3730A3", color: "#FFFFFF", border: "none",
+                borderRadius: "10px", fontWeight: "700", cursor: "pointer",
+                transition: "all 0.15s ease"
+              }}
+            >
+              Next <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              className="quiz-btn-submit"
+              onClick={() => {
+                if (currentSectionIndex < sections.length - 1) {
+                  handleNextSection();
+                } else {
+                  submitQuiz();
+                }
+              }}
+              disabled={isPreview}
+              title={isPreview ? "Submitting disabled in Preview Mode" : ""}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+                background: isPreview ? "#6b7280" : "#16A34A", color: "#FFFFFF", border: "none",
+                borderRadius: "10px", fontWeight: "700",
+                cursor: isPreview ? "not-allowed" : "pointer",
+                transition: "all 0.15s ease"
+              }}
+            >
+              {isPreview ? "Preview" : (currentSectionIndex < sections.length - 1 ? "Next Section" : "Submit Test")}
+            </button>
+          )}
         </div>
         
         <button 
@@ -1533,7 +1609,6 @@ function QuizMulti({ initialQuizData = null, initialAttemptId = null, isPreviewP
           <div className="fab-icon-container">
             <LayoutGrid size={24} />
           </div>
-          <span className="fab-label">Question Palette</span>
         </button>
       </div>
 

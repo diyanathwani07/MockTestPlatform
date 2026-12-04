@@ -402,12 +402,13 @@ const getAiTutorExplanation = async (req, res) => {
 
     // Fetch the original question from DB using question._id to bypass any client-side tampering / obfuscation
     let dbQuestion = null;
+    let parentQuiz = null;
     if (question._id) {
       const Question = require("../models/Question");
       dbQuestion = await Question.findById(question._id);
       if (!dbQuestion) {
         const PracticeQuiz = require("../models/PracticeQuiz");
-        let parentQuiz = await PracticeQuiz.findOne({ "questions._id": question._id });
+        parentQuiz = await PracticeQuiz.findOne({ "questions._id": question._id });
         if (!parentQuiz) {
           const Quiz = require("../models/Quiz");
           parentQuiz = await Quiz.findOne({ "questions._id": question._id });
@@ -454,6 +455,37 @@ const getAiTutorExplanation = async (req, res) => {
         const optNum = parseInt(resolvedCorrectAnswer.replace("Option ", ""), 10);
         if (!isNaN(optNum) && optNum >= 1 && optNum <= finalOptions.length) {
           resolvedCorrectAnswer = finalOptions[optNum - 1] || resolvedCorrectAnswer;
+        }
+      }
+    }
+
+    const clientOptions = Array.isArray(question.options) && question.options.length > 0 ? question.options : finalOptions;
+
+    // Return cached DB explanations directly for combined-structured mode without calling Gemini again
+    if (mode === "combined-structured" && dbQuestion?.explanations) {
+      const storedCorrect = (dbQuestion.explanations.correct || "").trim();
+      const rawIncorrect = dbQuestion.explanations.incorrect instanceof Map
+        ? Object.fromEntries(dbQuestion.explanations.incorrect)
+        : (dbQuestion.explanations.incorrect || {});
+      const hasStoredIncorrect = Object.keys(rawIncorrect).length > 0;
+
+      if (storedCorrect && hasStoredIncorrect) {
+        const mappedIncorrect = {};
+        clientOptions.forEach((opt, idx) => {
+          if (opt === resolvedCorrectAnswer) return;
+          const letter = String.fromCharCode(65 + idx);
+          if (rawIncorrect[opt]) {
+            mappedIncorrect[letter] = rawIncorrect[opt];
+          }
+        });
+        if (Object.keys(mappedIncorrect).length > 0) {
+          return res.json({
+            result: {
+              correct: storedCorrect,
+              incorrect: mappedIncorrect,
+            },
+            cached: true,
+          });
         }
       }
     }
@@ -636,6 +668,61 @@ CRITICAL: Return ONLY a valid JSON object matching the requested schema. Do NOT 
           correct: correctText,
           incorrect: incorrectExplanations
         };
+      }
+
+      // Persist generated combined-structured explanations to MongoDB so Gemini is only called once
+      if (dbQuestion && resultValue && typeof resultValue === "object") {
+        try {
+          const incorrectMap = new Map();
+          const optionToExplanation = {};
+          finalOptions.forEach((opt, idx) => {
+            if (opt === resolvedCorrectAnswer) return;
+            const letter = String.fromCharCode(65 + idx);
+            const expText = resultValue.incorrect?.[letter];
+            if (expText && typeof expText === "string" && expText.trim()) {
+              incorrectMap.set(opt, expText.trim());
+              optionToExplanation[opt] = expText.trim();
+            }
+          });
+
+          const existingCorrect = (dbQuestion.explanations?.correct || "").trim();
+          const existingExplanations = dbQuestion.explanations?.toObject
+            ? dbQuestion.explanations.toObject()
+            : (dbQuestion.explanations || {});
+
+          if (incorrectMap.size > 0 || !existingCorrect) {
+            dbQuestion.explanations = {
+              ...existingExplanations,
+              correct: existingCorrect || resultValue.correct || "",
+              incorrect: incorrectMap.size > 0 ? incorrectMap : existingExplanations.incorrect,
+            };
+            dbQuestion.aiGenerated = true;
+
+            if (parentQuiz) {
+              await parentQuiz.save();
+            } else {
+              await dbQuestion.save();
+            }
+          }
+
+          // Ensure response letter keys match clientOptions order (handles shuffleOptions)
+          if (clientOptions !== finalOptions && Object.keys(optionToExplanation).length > 0) {
+            const clientIncorrect = {};
+            clientOptions.forEach((opt, idx) => {
+              if (opt === resolvedCorrectAnswer) return;
+              const letter = String.fromCharCode(65 + idx);
+              if (optionToExplanation[opt]) {
+                clientIncorrect[letter] = optionToExplanation[opt];
+              }
+            });
+            resultValue = {
+              ...resultValue,
+              incorrect: clientIncorrect,
+            };
+          }
+        } catch (saveErr) {
+          console.error("Failed to cache AI explanation to DB:", saveErr.message);
+        }
       }
     }
 

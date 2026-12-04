@@ -255,6 +255,14 @@ const createPracticeQuiz = async (req, res) => {
       });
       notifyContentTeamSlack(`📝 New practice quiz published: "${createdQuiz.title}" (${createdQuiz.subject})`);
     }
+
+    // Pre-generate AI explanations in the background when a practice quiz is created
+    if (process.env.GEMINI_API_KEY && createdQuiz.questions && createdQuiz.questions.length > 0) {
+      generateExplanationsForQuizById(createdQuiz._id).catch(err => {
+        console.error("[createPracticeQuiz] Background AI explanation generation failed:", err.message);
+      });
+    }
+
     res.status(201).json(createdQuiz);
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
@@ -448,42 +456,38 @@ const permanentlyDeletePracticeQuiz = async (req, res) => {
   }
 };
 
-// @desc    Generate AI Explanations for ungenerated questions in a quiz
-// @route   POST /api/practice/:id/generate-ai
-// @access  Private/Admin
-const generateAIExplanations = async (req, res) => {
-  try {
-    const quiz = await PracticeQuiz.findById(req.params.id);
-    if (!quiz) return res.status(404).json({ message: "Practice Quiz not found" });
+const generateExplanationsForQuizById = async (quizId) => {
+  const quiz = await PracticeQuiz.findById(quizId);
+  if (!quiz) return { notFound: true, updatedCount: 0, quiz: null };
 
-    const pendingQuestions = quiz.questions.filter(q => !q.aiGenerated);
+  const pendingQuestions = quiz.questions.filter(q => !q.aiGenerated);
 
-    if (pendingQuestions.length === 0) {
-      return res.json({ message: "All questions already have AI explanations generated.", quiz });
-    }
+  if (pendingQuestions.length === 0) {
+    return { alreadyComplete: true, updatedCount: 0, quiz };
+  }
 
-    // Force Gemini AI Studio mode by temporarily clearing Google Cloud credentials env vars
-    const tempCreds = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-    const tempGha = process.env.GOOGLE_GHA_CREDS_PATH;
-    const tempVertex = process.env.GOOGLE_GENAI_USE_VERTEXAI;
-    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
-    delete process.env.GOOGLE_GHA_CREDS_PATH;
-    delete process.env.GOOGLE_GENAI_USE_VERTEXAI;
+  // Force Gemini AI Studio mode by temporarily clearing Google Cloud credentials env vars
+  const tempCreds = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  const tempGha = process.env.GOOGLE_GHA_CREDS_PATH;
+  const tempVertex = process.env.GOOGLE_GENAI_USE_VERTEXAI;
+  delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  delete process.env.GOOGLE_GHA_CREDS_PATH;
+  delete process.env.GOOGLE_GENAI_USE_VERTEXAI;
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-    // Restore them if needed
-    if (tempCreds) process.env.GOOGLE_APPLICATION_CREDENTIALS = tempCreds;
-    if (tempGha) process.env.GOOGLE_GHA_CREDS_PATH = tempGha;
-    if (tempVertex) process.env.GOOGLE_GENAI_USE_VERTEXAI = tempVertex;
+  // Restore them if needed
+  if (tempCreds) process.env.GOOGLE_APPLICATION_CREDENTIALS = tempCreds;
+  if (tempGha) process.env.GOOGLE_GHA_CREDS_PATH = tempGha;
+  if (tempVertex) process.env.GOOGLE_GENAI_USE_VERTEXAI = tempVertex;
 
-    let updatedCount = 0;
-    const batchSize = 3;
+  let updatedCount = 0;
+  const batchSize = 3;
 
-    for (let i = 0; i < pendingQuestions.length; i += batchSize) {
-      const batch = pendingQuestions.slice(i, i + batchSize);
+  for (let i = 0; i < pendingQuestions.length; i += batchSize) {
+    const batch = pendingQuestions.slice(i, i + batchSize);
 
-      const promptText = `
+    const promptText = `
 You are an expert educator. I will provide a batch of multiple-choice practice questions.
 For each question, I will provide the question text, options, and the correct answer.
 
@@ -501,69 +505,82 @@ ${JSON.stringify(batch.map(q => ({
 })), null, 2)}
 `;
 
-      const schema = {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            id: { type: Type.STRING },
-            correct: { type: Type.STRING, description: "Strictly a single-sentence/one-line explanation of the correct answer" },
-            incorrect: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  option: { type: Type.STRING, description: "The text of the incorrect option (exactly matching one of the options)" },
-                  explanation: { type: Type.STRING, description: "Strictly a single-sentence/one-line explanation of why this option is incorrect" }
-                },
-                required: ["option", "explanation"]
-              }
-            },
-            conceptSummary: { type: Type.STRING }
-          },
-          required: ["id", "correct", "incorrect", "conceptSummary"]
-        }
-      };
-
-      try {
-        const { generateContentWithFallback } = require("../utils/geminiHelper");
-        const response = await generateContentWithFallback(ai, promptText, {
-          responseMimeType: 'application/json',
-          responseSchema: schema,
-          temperature: 0.3,
-        });
-
-        const generatedData = JSON.parse(response.text);
-
-        generatedData.forEach(genData => {
-          const qIndex = quiz.questions.findIndex(q => q._id.toString() === genData.id);
-          if (qIndex !== -1) {
-            const incorrectMap = new Map();
-            if (Array.isArray(genData.incorrect)) {
-              genData.incorrect.forEach(item => {
-                if (item.option && item.explanation) {
-                  incorrectMap.set(item.option, item.explanation);
-                }
-              });
+    const schema = {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          id: { type: Type.STRING },
+          correct: { type: Type.STRING, description: "Strictly a single-sentence/one-line explanation of the correct answer" },
+          incorrect: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                option: { type: Type.STRING, description: "The text of the incorrect option (exactly matching one of the options)" },
+                explanation: { type: Type.STRING, description: "Strictly a single-sentence/one-line explanation of why this option is incorrect" }
+              },
+              required: ["option", "explanation"]
             }
-
-            quiz.questions[qIndex].explanations = {
-              correct: genData.correct || "",
-              incorrect: incorrectMap,
-              conceptSummary: genData.conceptSummary || ""
-            };
-            quiz.questions[qIndex].aiGenerated = true;
-            updatedCount++;
-          }
-        });
-      } catch (batchError) {
-        console.error("Error generating batch:", batchError);
+          },
+          conceptSummary: { type: Type.STRING }
+        },
+        required: ["id", "correct", "incorrect", "conceptSummary"]
       }
+    };
+
+    try {
+      const { generateContentWithFallback } = require("../utils/geminiHelper");
+      const response = await generateContentWithFallback(ai, promptText, {
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        temperature: 0.3,
+      });
+
+      const generatedData = JSON.parse(response.text);
+
+      generatedData.forEach(genData => {
+        const qIndex = quiz.questions.findIndex(q => q._id.toString() === genData.id);
+        if (qIndex !== -1) {
+          const incorrectMap = new Map();
+          if (Array.isArray(genData.incorrect)) {
+            genData.incorrect.forEach(item => {
+              if (item.option && item.explanation) {
+                incorrectMap.set(item.option, item.explanation);
+              }
+            });
+          }
+
+          const existingCorrect = (quiz.questions[qIndex].explanations?.correct || "").trim();
+          quiz.questions[qIndex].explanations = {
+            correct: existingCorrect || genData.correct || "",
+            incorrect: incorrectMap,
+            conceptSummary: genData.conceptSummary || ""
+          };
+          quiz.questions[qIndex].aiGenerated = true;
+          updatedCount++;
+        }
+      });
+    } catch (batchError) {
+      console.error("Error generating batch:", batchError);
     }
+  }
 
-    await quiz.save();
-    res.json({ message: `Successfully generated AI explanations for ${updatedCount} questions.`, quiz });
+  await quiz.save();
+  return { updatedCount, quiz };
+};
 
+// @desc    Generate AI Explanations for ungenerated questions in a quiz
+// @route   POST /api/practice/:id/generate-ai
+// @access  Private/Admin
+const generateAIExplanations = async (req, res) => {
+  try {
+    const result = await generateExplanationsForQuizById(req.params.id);
+    if (result.notFound) return res.status(404).json({ message: "Practice Quiz not found" });
+    if (result.alreadyComplete) {
+      return res.json({ message: "All questions already have AI explanations generated.", quiz: result.quiz });
+    }
+    res.json({ message: `Successfully generated AI explanations for ${result.updatedCount} questions.`, quiz: result.quiz });
   } catch (error) {
     console.error("AI Generation Error:", error);
     res.status(500).json({ message: "Server Error", error: error.message });
