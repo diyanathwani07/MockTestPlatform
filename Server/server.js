@@ -183,6 +183,7 @@ const allowedOrigins = [
   "https://prepmark.vercel.app",
   "https://prepmark.com",
   "https://www.prepmark.com",
+  "https://prepmarks.up.railway.app",
   "https://svr10x7l-5173.inc1.devtunnels.ms",
   "https://svr10x7l-5173.inc1.devtunnels.ms/",
   process.env.CLIENT_URL,
@@ -196,7 +197,8 @@ app.use(
         !origin ||
         allowedOrigins.includes(origin) ||
         allowedOrigins.includes(origin.replace(/\/$/, "")) ||
-        origin.endsWith(".devtunnels.ms") || /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|localhost)(:\d+)?$/.test(origin)
+        origin.endsWith(".devtunnels.ms") || /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|localhost)(:\d+)?$/.test(origin) ||
+        origin.endsWith(".up.railway.app")
       ) {
         callback(null, true);
       } else {
